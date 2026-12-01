@@ -23,6 +23,9 @@
   /* 3.37 — a card's own height wins over the grid's (`cardHeight`), on every screen. */
   .he-fgrid.is-overlay .he-ocard.he-ocard.has-own-h { min-height: var(--he-ocard-own-h); }
   .he-ocard.has-tw .he-ocard__text { width: min(100%, var(--he-ocard-tw)); max-width: 100%; }
+  /* 3.39.1 — and where the card's words are centred or set right, so is their box. */
+  .he-ocard.has-tw.is-tw-center .he-ocard__text { margin-inline: auto; }
+  .he-ocard.has-tw.is-tw-right .he-ocard__text { margin-left: auto; }
   .he-ocard__points { display: grid; grid-template-columns: repeat(var(--he-ocard-pcols, 1), minmax(0, 1fr)); gap: var(--he-ocard-pgap, 6px 16px); margin: 12px 0 0; padding: 0 0 0 var(--he-ocard-pin, 1.1em); list-style: disc; font-size: 15px; }
   .he-ocard__bg:is(.is-at-m-center, .is-at-m-top, .is-at-m-bottom, .is-at-m-left, .is-at-m-right, .is-at-m-top-left, .is-at-m-top-right, .is-at-m-bottom-left, .is-at-m-bottom-right) { object-fit: cover; }
   @media (width > 48rem) {
@@ -36,6 +39,8 @@
     .he-fgrid.is-overlay.has-text-pad-m .he-ocard__text { padding: var(--he-ocard-pad-m); }
     .he-fgrid.is-overlay .he-ocard.he-ocard.has-own-h-m { min-height: var(--he-ocard-own-h-m); }
     .he-ocard.has-tw-m .he-ocard__text { width: min(100%, var(--he-ocard-tw-m)); }
+    .he-ocard.has-tw-m.is-tw-center .he-ocard__text { margin-inline: auto; }
+    .he-ocard.has-tw-m.is-tw-right .he-ocard__text { margin-left: auto; }
     .he-ocard__bg.is-at-m-center { object-position: center; }
     .he-ocard__bg.is-at-m-top { object-position: center top; }
     .he-ocard__bg.is-at-m-bottom { object-position: center bottom; }

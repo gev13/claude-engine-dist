@@ -553,10 +553,14 @@ export function CardGridVariant(p: P<'cardGrid'> & { blockId?: string }) {
                 ...zoom.style,
                 ...cardLayers(c).style,
               } as React.CSSProperties;
+              /* 3.39.1 — words narrowed to a width of their own follow the card's alignment: the box itself
+                 sits in the middle or at the right. A card placed at a side keeps its box there. */
+              const atSide = [c.textPlace, c.textPlaceTablet, c.textPlaceMobile].some((at) => at === 'left' || at === 'right');
+              const twAlign = (c.textWidth || c.textWidthMobile) && !atSide && c.style?.align && c.style.align !== 'left' ? `is-tw-${c.style.align}` : undefined;
               return (
                 <li
                   key={c.title + i}
-                  className={cn('he-fgrid__item he-ocard', place, placeTablet, placeMobile, c.height && 'has-own-h', c.heightMobile && 'has-own-h-m', c.textWidth && 'has-tw', c.textWidthMobile && 'has-tw-m', ...zoom.className, ...cardLayers(c).className, itemClass(p.blockId, i, c.style))}
+                  className={cn('he-fgrid__item he-ocard', place, placeTablet, placeMobile, c.height && 'has-own-h', c.heightMobile && 'has-own-h-m', c.textWidth && 'has-tw', c.textWidthMobile && 'has-tw-m', twAlign, ...zoom.className, ...cardLayers(c).className, itemClass(p.blockId, i, c.style))}
                   style={Object.keys(own).length ? own : undefined}
                   // 3.34 — a tap widens a card in a row that widens: focusable by the pointer, and by the keyboard only when its words wait to be revealed.
                   tabIndex={motion.className.includes('is-expand') && !c.href ? (p.expandText === 'reveal' ? 0 : -1) : undefined}

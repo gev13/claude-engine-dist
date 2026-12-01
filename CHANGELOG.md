@@ -10,6 +10,24 @@ improvements.
 
 ---
 
+## 3.39.1 — 2026-12-01
+
+**An overlay card's narrowed words follow its alignment.**
+
+Fixed:
+
+- **A card grid's overlay card with a text width of its own** (`textWidth`,
+  `textWidthMobile`) and its own alignment (`style.align`): centred, the text
+  box now sits in the middle of the card (`margin-inline: auto`); set right,
+  at its right edge. Before, only the words were centred, inside a box that
+  stayed at the card's left edge. Applies on every screen, the phone width
+  included, also when a card has only a phone width. Left or unset, and a
+  card without a text width, draw as before; a card whose words are placed
+  at a side (`textPlace`, `textPlaceTablet` or `textPlaceMobile` left or
+  right) keeps its box there.
+
+---
+
 ## 3.39.0 — 2026-12-01
 
 **Whole words, post-card titles without the underline, and autofilled fields.**
