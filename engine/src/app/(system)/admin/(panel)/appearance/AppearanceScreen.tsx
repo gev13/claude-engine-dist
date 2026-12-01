@@ -1656,11 +1656,22 @@ function LocaleFonts({
                   <input type="checkbox" className="h-4 w-4 accent-flare" checked={(get(['localeTypography', locale, 'hyphens']) as unknown) === true} onChange={(e) => set(['localeTypography', locale, 'hyphens'])(e.target.checked || undefined)} />
                   Hyphens at the ends of heading lines
                 </label>
+                {/* 3.39 */}
+                <label className="flex items-center gap-2 self-end pb-2 text-[13px] text-ash">
+                  <input type="checkbox" className="h-4 w-4 accent-flare" checked={(get(['localeTypography', locale, 'wholeWords']) as unknown) === true} onChange={(e) => set(['localeTypography', locale, 'wholeWords'])(e.target.checked || undefined)} />
+                  Whole words: a word too wide for its box is drawn smaller, never cut
+                </label>
               </div>
             </div>
           );
         })}
       </div>
+
+      {/* 3.39 — whole words in every language. */}
+      <label className="mt-5 flex items-center gap-2 text-[13px] text-ash">
+        <input type="checkbox" className="h-4 w-4 accent-flare" checked={(get(['wholeWords']) as unknown) === true} onChange={(e) => set(['wholeWords'])(e.target.checked || undefined)} />
+        Whole words in every language: headings, labels, titles, buttons and menu links never break inside a word; one too wide for its box is drawn smaller
+      </label>
 
       {/* The engine ships three Latin-only faces, so on a non-Latin site every
           choice above warns until a subset is added. Saying where to add one

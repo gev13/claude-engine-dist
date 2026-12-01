@@ -242,9 +242,12 @@ export function ScrollPin({ at, counter, line }: { at: Tier[]; counter?: boolean
         schedule();
       }
     };
-    // Focus brought a card into view: bring the page to where the scroll would have put it.
+    /* Focus brought a card into view: bring the page to where the scroll would have put it.
+       3.39.0 — only then: a row scrolled by anything else (its width changing as a modal
+       locks the page, a layout) moved the whole page to the pin's start. */
     const followed = (event: Event) => {
       if (!track || event.target !== track || Math.abs(track.scrollLeft - written) <= 2) return;
+      if (!track.contains(document.activeElement)) return;
       const want = top - track.scrollLeft;
       const now = host.getBoundingClientRect().top + lead;
       written = Math.round(track.scrollLeft);

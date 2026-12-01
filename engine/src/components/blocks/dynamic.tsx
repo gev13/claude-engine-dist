@@ -122,7 +122,7 @@ export async function PostListBlock(p: P<'postList'> & { paging?: Paging; blockI
         ) : (
           <>
             {count}
-            <ul className={cn('he-news he-swipe-track', clamp.className)} id={listId} style={{ '--cols': p.columns, ...clamp.style } as React.CSSProperties}>
+            <ul className={cn('he-news he-swipe-track', clamp.className, titleLine(p.card))} id={listId} style={{ '--cols': p.columns, ...clamp.style } as React.CSSProperties}>
               {posts.map((post) => (
                 <li key={post.id} {...cardHoverProps(p.card?.hover)}>
                   <Link href={postPath(permalinks, post)} className="he-news__card">
@@ -341,6 +341,11 @@ function FeaturedPosts({ p, posts, ctx: { permalinks, t } }: { p: P<'postList'>;
   );
 }
 
+/** 3.38.5 — the title's underline under the pointer: off, or kept on over the site's own default; unset adds nothing. */
+function titleLine(card: { titleUnderline?: boolean } | undefined): string | undefined {
+  return card?.titleUnderline === false ? 'no-title-line' : card?.titleUnderline === true ? 'has-title-line' : undefined;
+}
+
 export type PostListVariant = 'list' | 'minimal' | 'overlay' | 'compact' | 'wide';
 
 /** The V6 layouts on their own: the post-list block, and the blog's own index pages (BL1). */
@@ -465,6 +470,7 @@ export function PostCollection({
     imageBox && 'has-ibox',
     imageBoxMobile && 'has-ibox-m',
     heights.length > 0 && 'has-hs-m',
+    titleLine(card),
   );
   const style = {
     '--cols': columns,

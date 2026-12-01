@@ -1,6 +1,14 @@
 {
-  "latest": "3.38.4",
+  "latest": "3.39.0",
   "releases": [
+    {
+      "version": "3.39.0",
+      "date": "2026-12-01",
+      "summary": "Opt-in: whole words (theme.wholeWords or localeTypography.<locale>.wholeWords): no breaks inside words in headings, labels, titles, buttons and menu links, a word too wide drawn smaller. Opt-in: card.titleUnderline, team columnsMobile. Fixes: a lightbox no longer moves a page with a pinned row on Windows; autofilled fields keep their colours.",
+      "requiresMigration": false,
+      "minNode": "22.12.0",
+      "url": "https://github.com/gev13/claude-engine-dist/blob/main/CHANGELOG.md"
+    },
     {
       "version": "3.38.4",
       "date": "2026-11-27",

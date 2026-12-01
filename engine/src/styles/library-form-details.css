@@ -39,3 +39,14 @@
   .he-fb.has-title-gap-m .he-head + .he-fb__box { margin-top: var(--he-fb-tgap-m); }
   .he-fb.has-submit-gap-m .he-fb__actions { margin-top: var(--he-fb-sgap-m); }
 }
+
+/* 3.38.5 — a field the browser fills in keeps its own colours. Browsers paint
+   an autofilled field's background and text with `!important`, which no rule
+   can beat; a transition can, so the change waits far longer than anybody
+   stays on the page. The field's own background stays, a see-through one
+   included, and its own text colour (and so its caret). A delay, not a
+   duration, so the reduced-motion rules (which shorten durations) leave it
+   be. Unlayered, over the fields' own transitions while they are filled in. */
+:is(input, textarea, select):is(:autofill, :-webkit-autofill) {
+  transition: background-color 0s 600000s, color 0s 600000s, border-color calc(150ms * var(--he-motion, 1)), box-shadow calc(150ms * var(--he-motion, 1));
+}

@@ -421,6 +421,12 @@ export function ArchiveFeaturesPanel({ blog, set }: { blog: BlogSettings | undef
               options={[['', 'Every line'], ['2', 'Two lines at most, then …'], ['3', 'Three lines at most, then …']]}
               onChange={(value) => setCard('titleLines', value === '2' ? 2 : value === '3' ? 3 : undefined)}
             />
+            {/* 3.38.5 */}
+            <Check
+              label="Titles underlined under the pointer (every post list; a list can set its own)"
+              checked={card.titleUnderline !== false}
+              onChange={(v) => setCard('titleUnderline', v ? undefined : false)}
+            />
           </div>
           {/* 3.29 — the Overlay index's cards. */}
           <p className="m-0 mt-4 mb-2 text-[12px] text-smoke">Text over the picture (the Overlay index):</p>

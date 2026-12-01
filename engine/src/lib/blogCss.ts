@@ -285,6 +285,8 @@ function postCss(p: PostLook): string[] {
 /** The stylesheet for the blog's 3.28 details; empty when none is set. */
 export function blogCss(blog: BlogSettings | undefined): string {
   const look = blog?.look;
-  if (!look) return '';
-  return [...(look.card ? cardCss(look.card) : []), ...(look.archive ? archiveCss(look.archive) : []), ...(look.post ? postCss(look.post) : [])].filter(Boolean).join('');
+  // 3.38.5 — the blog cards' titles without the underline under the pointer, the default for every post list; a list that asks for it keeps it.
+  const lines = blog?.card?.titleUnderline === false ? '@layer he-details{.he-plst:not(.has-title-line) .he-plst__title,.he-news:not(.has-title-line) .he-news__title{text-decoration:none}}' : '';
+  if (!look) return lines;
+  return [lines, ...(look.card ? cardCss(look.card) : []), ...(look.archive ? archiveCss(look.archive) : []), ...(look.post ? postCss(look.post) : [])].filter(Boolean).join('');
 }

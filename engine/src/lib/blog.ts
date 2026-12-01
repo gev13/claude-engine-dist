@@ -77,6 +77,9 @@ export const postCardExtras = {
   imageBoxMobile: imageBox().optional(),
   /** The overlay cards on phones: a height for each card in turn; cards past the end take the last. */
   heightsMobile: z.array(z.string().trim().max(40).refine(isLength, 'Not a valid CSS length')).min(1).max(12).optional(),
+  /* 3.38.5 */
+  /** The title's underline under the pointer: false leaves it off. On the blog's own cards it is the default for every post list on the site; a post list block's own value wins over it. Unset is underlined on hover, as before. */
+  titleUnderline: z.boolean().optional(),
 };
 
 /** 3.28 — the archive cards (blog index, categories, a post list showing the archive's card, related posts). */
@@ -502,7 +505,7 @@ export type BlogSettings = z.infer<typeof blogSchema>;
  * the card grid a date, the list layouts a category chip and a date — so the
  * options change a card only once somebody sets one.
  */
-export type PostCardOptions = Partial<{ date: boolean; readingTime: boolean; category: boolean; readMore: boolean; ratio: '16/9' | '4/3' | '3/2' | '1/1'; hover: CardHover; image: boolean; excerpt: boolean; categoryPlace: 'line' | 'under'; titleLines: 2 | 3; reveal: boolean; tint: string; arrow: boolean | 'pointer'; arrowColor: string; arrowGlyph: string; arrowSize: number; height: string; heightMobile: string; textPadding: string; textPaddingMobile: string; titleType: TypeStyle; chipType: TypeStyle; excerptType: TypeStyle; textGap: string; textGapMobile: string; excerptLines: number; excerptWidth: string; tintStops: string; revealAt: CardTier[]; imageBox: { width?: string; height?: string }; imageBoxMobile: { width?: string; height?: string }; heightsMobile: string[] }>;
+export type PostCardOptions = Partial<{ date: boolean; readingTime: boolean; category: boolean; readMore: boolean; ratio: '16/9' | '4/3' | '3/2' | '1/1'; hover: CardHover; image: boolean; excerpt: boolean; categoryPlace: 'line' | 'under'; titleLines: 2 | 3; reveal: boolean; tint: string; arrow: boolean | 'pointer'; arrowColor: string; arrowGlyph: string; arrowSize: number; height: string; heightMobile: string; textPadding: string; textPaddingMobile: string; titleType: TypeStyle; chipType: TypeStyle; excerptType: TypeStyle; textGap: string; textGapMobile: string; excerptLines: number; excerptWidth: string; tintStops: string; revealAt: CardTier[]; imageBox: { width?: string; height?: string }; imageBoxMobile: { width?: string; height?: string }; heightsMobile: string[]; titleUnderline: boolean }>;
 export type ResolvedBlog = {
   index: BlogIndexLayout;
   pagination: 'none' | 'more' | 'pages';

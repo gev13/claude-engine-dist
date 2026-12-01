@@ -175,7 +175,7 @@ export function TeamBlock(p: P<'team'>) {
         <div className="shell">
           {head}
           <ul
-            className={cn('he-team__grid he-swipe-track is-portrait', `is-hover-${p.hover}`, p.cardPadding && 'has-pad', p.cardPaddingMobile && 'has-pad-m', p.photoGap && 'has-photo-gap', p.photoGapMobile && 'has-photo-gap-m', p.photoFit && `is-photo-${p.photoFit}`, p.photoPosition && 'has-photo-at', p.cardRatio && 'has-ratio', p.cardRatioMobile && 'has-ratio-m')}
+            className={cn('he-team__grid he-swipe-track is-portrait', `is-hover-${p.hover}`, p.cardPadding && 'has-pad', p.cardPaddingMobile && 'has-pad-m', p.photoGap && 'has-photo-gap', p.photoGapMobile && 'has-photo-gap-m', p.photoFit && `is-photo-${p.photoFit}`, p.photoPosition && 'has-photo-at', p.cardRatio && 'has-ratio', p.cardRatioMobile && 'has-ratio-m', p.columnsMobile === 1 && 'is-cols-m-1')}
             style={
               {
                 '--cols': p.columns,
@@ -217,7 +217,7 @@ export function TeamBlock(p: P<'team'>) {
     <section className={cn('he-lsec he-team', toneClass(p.tone), moreClass)}>
       <div className="shell">
         {head}
-        <ul className={cn('he-team__grid he-swipe-track', `is-${p.variant}`, `is-hover-${p.hover}`)} style={{ '--cols': p.columns } as React.CSSProperties}>
+        <ul className={cn('he-team__grid he-swipe-track', `is-${p.variant}`, `is-hover-${p.hover}`, p.columnsMobile === 1 && 'is-cols-m-1')} style={{ '--cols': p.columns } as React.CSSProperties}>
           {p.members.map((m, i) => (
             <li key={m.name + i} className={cn('he-team__member', laterClass(i))}>
               <div className="he-team__photo">

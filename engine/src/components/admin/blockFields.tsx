@@ -3464,6 +3464,13 @@ function TypeFields({
               </Select>
             </Field>
             <PropSelect label="Photo on hover" k="hover" fallback="none" options={[['none', 'No effect'], ['scale', 'Zoom in'], ['greyscale', 'Greyscale until hovered']]} props={props} set={set} />
+            {/* 3.39.0 */}
+            <Field label="Per row on phones">
+              <Select value={num(props, 'columnsMobile', 2) === 1 ? '1' : ''} onChange={(e) => set(withOpt(props, 'columnsMobile', e.target.value === '1' ? 1 : undefined))}>
+                <option value="">Two</option>
+                <option value="1">One, the full width</option>
+              </Select>
+            </Field>
           </div>
           {/* 3.29 */}
           <div className="grid gap-3 sm:grid-cols-2">
@@ -6733,6 +6740,17 @@ function PostListPaging({ props, set }: { props: Props; set: Setter }) {
         </>
       )}
       {['list', 'minimal', 'overlay', 'compact', 'wide'].includes(str(props, 'variant')) && <PostCardFields props={props} set={set} />}
+      {/* 3.38.5 — the news cards' titles too. */}
+      {str(props, 'variant') === 'news' && (
+        <TitleUnderlineField
+          value={((props.card ?? {}) as Record<string, unknown>).titleUnderline}
+          onChange={(v) => {
+            const next = { ...((props.card ?? {}) as Record<string, unknown>), titleUnderline: v };
+            if (v === undefined) delete next.titleUnderline;
+            set({ ...props, card: Object.keys(next).length ? next : undefined });
+          }}
+        />
+      )}
       {(str(props, 'variant') || 'cards') === 'cards' && <PostCoverFields props={props} set={set} />}
       {/* 3.28 */}
       {(str(props, 'variant') || 'cards') === 'cards' && (
@@ -6788,6 +6806,7 @@ function PostCardFields({ props, set }: { props: Props; set: Setter }) {
           </Select>
         </Field>
         <TitleLinesField value={card.titleLines} onChange={(v) => setCard('titleLines', v)} />
+        <TitleUnderlineField value={card.titleUnderline} onChange={(v) => setCard('titleUnderline', v)} />
       </div>
       {/* 3.29 — the overlay layout's cards. */}
       <div className="grid gap-2 border-t-2 border-hairline pt-3 pb-1 sm:grid-cols-2">
@@ -6858,6 +6877,19 @@ function TitleLinesField({ value, onChange }: { value: unknown; onChange: (next:
         <option value="">Every line</option>
         <option value="2">Two lines at most, then …</option>
         <option value="3">Three lines at most, then …</option>
+      </Select>
+    </Field>
+  );
+}
+
+/** 3.38.5 — the title's underline under the pointer, over the site's default (Appearance → Blog). */
+function TitleUnderlineField({ value, onChange }: { value: unknown; onChange: (next: boolean | undefined) => void }) {
+  return (
+    <Field label="Title underline under the pointer" hint="empty is the blog’s own setting">
+      <Select value={value === true ? 'on' : value === false ? 'off' : ''} onChange={(e) => onChange(e.target.value === 'on' ? true : e.target.value === 'off' ? false : undefined)}>
+        <option value="">As the blog sets it</option>
+        <option value="on">Underlined</option>
+        <option value="off">No underline</option>
       </Select>
     </Field>
   );

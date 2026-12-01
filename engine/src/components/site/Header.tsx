@@ -15,6 +15,7 @@ import { LanguageSwitcher } from './LanguageSwitcher';
 import { ThemeToggle } from './SiteExtras';
 import { useMessages } from './Messages';
 import { SiteImg } from '@/components/ui/SiteImg';
+import { scrollbarWidth } from '@/lib/pageLock';
 
 /* ═══════════════════════════════════════════════════════════════════════════
    Header
@@ -247,8 +248,10 @@ export function Header(props: HeaderProps) {
     if (!locked) return;
     const body = document.body;
     const y = window.scrollY;
-    const saved = { position: body.style.position, top: body.style.top, left: body.style.left, right: body.style.right, overflow: body.style.overflow };
-    Object.assign(body.style, { position: 'fixed', top: `-${y}px`, left: '0', right: '0', overflow: 'hidden' });
+    const saved = { position: body.style.position, top: body.style.top, left: body.style.left, right: body.style.right, overflow: body.style.overflow, paddingRight: body.style.paddingRight };
+    // 3.39.0 — the scrollbar's room kept, so the page under the menu keeps its width.
+    const bar = scrollbarWidth();
+    Object.assign(body.style, { position: 'fixed', top: `-${y}px`, left: '0', right: '0', overflow: 'hidden', ...(bar ? { paddingRight: `${(parseFloat(getComputedStyle(body).paddingRight) || 0) + bar}px` } : {}) });
     return () => {
       Object.assign(body.style, saved);
       window.scrollTo({ top: y, left: 0, behavior: 'instant' as ScrollBehavior });

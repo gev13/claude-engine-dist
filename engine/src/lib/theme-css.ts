@@ -20,6 +20,7 @@ import {
 } from './theme';
 import { CUT_BUTTON_FILL, CUT_BUTTON_RING, cutLegs, cutLines, cutPolygon, cutVars, leafClip, leafRadii } from './shape';
 import { fieldsExtraCss } from './fieldsCss';
+import { wholeWordsCss } from './wholeWords';
 
 /* ═══════════════════════════════════════════════════════════════════════════
    Theme → CSS
@@ -328,7 +329,10 @@ function localeTypographyCss(theme: Theme, selector: string): string {
     if (all) parts.push(`${root} ${HEADS}{zoom:${all}}`);
     if (phone) parts.push(`@media (max-width:768px){${root} ${HEADS}{zoom:${phone}}}`);
     if (type?.hyphens) parts.push(`${root} ${HEADS}{hyphens:auto}`);
+    if (type?.wholeWords === true && theme.wholeWords !== true) parts.push(wholeWordsCss(root));
   }
+  // 3.39 — whole words in every language.
+  if (theme.wholeWords === true) parts.push(wholeWordsCss(selector));
   return parts.join('');
 }
 

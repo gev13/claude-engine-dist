@@ -103,6 +103,8 @@
 
 /* Post cards: the words' own type. A layer of its own, after the utilities, so an unset value can fall back with `revert-layer`. */
 @layer he-details {
+  /* 3.38.5 — a list's titles without the underline under the pointer. */
+  .he-plst.no-title-line .he-plst__title, .he-news.no-title-line .he-news__title { text-decoration: none; }
   .he-plst.has-title-type .he-plst__title { font-family: var(--he-plst-t-font, revert-layer); font-size: var(--he-plst-t-size, revert-layer); font-weight: var(--he-plst-t-weight, revert-layer); line-height: var(--he-plst-t-line, revert-layer); letter-spacing: var(--he-plst-t-tracking, revert-layer); color: var(--he-plst-t-color, revert-layer); }
   .he-plst.has-chip-type .he-plst__chip { font-family: var(--he-plst-c-font, revert-layer); font-size: var(--he-plst-c-size, revert-layer); font-weight: var(--he-plst-c-weight, revert-layer); line-height: var(--he-plst-c-line, revert-layer); letter-spacing: var(--he-plst-c-tracking, revert-layer); color: var(--he-plst-c-color, revert-layer); }
   .he-plst.has-excerpt-type .he-plst__excerpt { font-family: var(--he-plst-e-font, revert-layer); font-size: var(--he-plst-e-size, var(--he-block-card, revert-layer)); font-weight: var(--he-plst-e-weight, revert-layer); line-height: var(--he-plst-e-line, revert-layer); letter-spacing: var(--he-plst-e-tracking, revert-layer); color: var(--he-plst-e-color, revert-layer); }
@@ -235,6 +237,8 @@
     .he-team__grid.is-portrait.has-pad-m .he-team__member { padding: var(--he-team-pad-m); }
     .he-team__grid.is-portrait.has-photo-gap-m .he-team__figure { margin-top: var(--he-team-photo-gap-m); }
     .he-team__grid.is-portrait.has-ratio-m .he-team__member { aspect-ratio: var(--he-team-ratio-m); }
+    /* 3.39.0 — one person to a row, the phone gap kept. */
+    .he-team__grid.is-cols-m-1 { grid-template-columns: minmax(0, 1fr); }
   }
 }
 @media (width > 48rem) {

@@ -455,9 +455,19 @@ export const themeSchema = z.object({
         headingScale: z.number().min(0.4).max(1.2).optional(),
         headingScaleMobile: z.number().min(0.4).max(1.2).optional(),
         hyphens: z.boolean().optional(),
+        /** 3.39 — whole words in this language (see `wholeWords`). */
+        wholeWords: z.boolean().optional(),
       }),
     )
     .optional(),
+  /**
+   * 3.39 — whole words, in every language: headings, labels, titles, buttons
+   * and the header, menu and footer links never break inside a word; one
+   * still wider than its box is drawn smaller, just enough, rather than cut.
+   * The footer's link columns on phones are never narrower than their
+   * longest word. Unset, nothing changes.
+   */
+  wholeWords: z.boolean().optional(),
 
   typography: z
     .object(

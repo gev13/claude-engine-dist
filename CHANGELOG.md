@@ -10,6 +10,56 @@ improvements.
 
 ---
 
+## 3.39.0 — 2026-12-01
+
+**Whole words, post-card titles without the underline, and autofilled fields.**
+
+Added (off until set):
+
+- **Whole words:** `theme.wholeWords` (every language) or
+  `localeTypography.<locale>.wholeWords` (one language; Appearance → Fonts).
+  Headings, eyebrows and labels, card titles, buttons and the header, menu
+  and footer links never break inside a word (no mid-word cut, no automatic
+  hyphens). A word still wider than its box is not cut: the element is drawn
+  smaller, just enough for that word, by a factor on top of the size it
+  already has (so it multiplies with a language's heading scale), never
+  below 0.6 and never larger. Measured once the page is drawn, again when
+  its faces have loaded and whenever the window's width changes, and taken
+  off again when the box grows. Only an element that overflows changes. On
+  phones the footer's link columns (side by side) are never narrower than
+  their longest word: the other columns give up room first, and the columns
+  wrap only when even that does not fit.
+- **Post cards:** `card.titleUnderline`. `false` leaves out the underline a
+  post card's title takes under the pointer. Set on the blog's own cards
+  (`theme.blog.card.titleUnderline`, Appearance → Blog), it is the default
+  for every post list on the site: the blog index, related posts drawn as
+  the archive's cards, and every post list block, the news cards included.
+  A post list block's own `card.titleUnderline` wins over it, `true` keeping
+  the underline where the blog leaves it out. Unset is underlined on hover,
+  as before.
+- **Team:** `columnsMobile` (1 or 2). 1 puts one person to a row on phones,
+  each card the full width, with the phone gap kept, in every layout. Unset
+  is two, as before.
+
+Fixed:
+
+- **Lightbox and video dialog on Windows:** with scrollbars that take room
+  (Windows, or "always show scroll bars"), opening a gallery's lightbox or a
+  video dialog changed the page's width: the lock took the page's scrollbar
+  away and the body drew one of its own. A pinned row (scroll pin) then took
+  the change for a keyboard move and scrolled the page to the pin's start,
+  where it stayed after closing. The locked page now keeps its width (padded
+  by the scrollbar's room, the body's overflow let go), the header's menu
+  lock keeps it too, and a pinned row moves the page only for focus inside
+  the row.
+- **Forms:** a field the browser fills in (autofill) keeps its own
+  background and text colour instead of the browser's, on every form the
+  site draws: the form block, the contact form, the careers application,
+  the newsletter block and footer sign-up, and the searches. A see-through
+  field stays see-through. Text boxes and drop-downs too.
+
+---
+
 ## 3.38.4 — 2026-11-27
 
 **A button arrow that turns.** Off until set.

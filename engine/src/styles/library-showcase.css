@@ -163,7 +163,11 @@
     color: #fff;
   }
   .he-vdialog::backdrop, .he-lightbox::backdrop { background: rgb(8 8 10 / 0.92); }
-  html:has(.he-vdialog[open], .he-lightbox[open]) { overflow: hidden; }
+  /* 3.39.0 — the page keeps its width while locked: padded by the scrollbar the lock takes away
+     (lib/pageLock), and the body's own `overflow-x: hidden`, which no longer passes to the page
+     once the root sets one, is let go, or the body would draw a scrollbar of its own. */
+  html:has(.he-vdialog[open], .he-lightbox[open]) { overflow: hidden; padding-inline-end: var(--he-sbw, 0px); }
+  html:has(.he-vdialog[open], .he-lightbox[open]) body { overflow: visible; }
   .he-vdialog[open] { display: grid; place-items: center; padding: 72px 5vw; }
   .he-vdialog__frame {
     position: relative;

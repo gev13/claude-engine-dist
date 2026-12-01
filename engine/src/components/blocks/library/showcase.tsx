@@ -30,6 +30,7 @@ import { Carousel } from './Carousel';
 import { BgVideo, MediaFill, orderedSources } from './media';
 import { MasonryRows } from './MasonryRows';
 import { SmartLink } from './SmartLink';
+import { keepPageWidth } from '@/lib/pageLock';
 import { SiteImg } from '@/components/ui/SiteImg';
 
 /* ═══════════════════════════════════════════════════════════════════════════
@@ -221,7 +222,10 @@ export function VideoBlock(p: P<'video'>) {
 
   const start = () => {
     setPlaying(true);
-    if (p.display === 'button') dialogRef.current?.showModal();
+    if (p.display === 'button') {
+      keepPageWidth();
+      dialogRef.current?.showModal();
+    }
   };
   const pick = (i: number) => {
     setCurrent(i);
@@ -427,6 +431,7 @@ export function GalleryBlock(p: P<'gallery'>) {
                       aria-label={`Enlarge ${image.alt || image.caption || `picture ${i + 1} of ${count}`}`}
                       onClick={() => {
                         setOpen(i);
+                        keepPageWidth();
                         dialogRef.current?.showModal();
                       }}
                     >

@@ -1806,6 +1806,8 @@ export const blockSchemas = {
     intro: text(4000),
     variant: z.enum(TEAM_VARIANTS).default('cards'),
     columns: z.union([z.literal(2), z.literal(3), z.literal(4)]).default(3),
+    /** 3.39.0 — how many per row on phones: 1 is one person to a row, the full width (unset, 2). */
+    columnsMobile: z.union([z.literal(1), z.literal(2)]).optional(),
     hover: z.enum(['none', 'scale', 'greyscale']).default('none'),
     /** 3.29 — the first so many, then a button that shows the rest in place ("All members"). */
     initial: z.number().int().min(1).max(48).optional(),

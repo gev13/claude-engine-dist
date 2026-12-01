@@ -30,6 +30,7 @@ import { CaptchaProvider } from '@/components/site/Captcha';
 import { CustomCursor } from '@/components/site/CustomCursor';
 import { FIRST_ENTER_SCRIPT, PageTransition, Preloader } from '@/components/site/PageTransition';
 import { FooterActive, RevealFooter, SideRails } from '@/components/site/SiteMotion';
+import { WholeWords } from '@/components/site/WholeWords';
 import { SiteReveal } from '@/components/blocks/library/RevealObserver';
 import { responsiveImages } from '@/lib/responsive';
 import { isProfile } from '@/lib/navigation';
@@ -366,6 +367,8 @@ export default async function SiteLayout({
             </Preloader>
           )}
           {chrome.backToTop && <BackToTop />}
+          {/* 3.39 — whole words, for every language or this one. */}
+          {(theme.wholeWords === true || theme.localeTypography?.[locale]?.wholeWords === true) && <WholeWords />}
           <Popups popups={popups} locale={locale} />
           {/* Last, and above the popups: it is the one thing a visitor is being
               asked to answer before carrying on. */}
