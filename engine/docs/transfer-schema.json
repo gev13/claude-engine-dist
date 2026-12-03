@@ -2268,7 +2268,7 @@
             "properties": {
               "key": {
                 "type": "string",
-                "description": "theme, navigation, popups, permalinks, projects, cookies, integrations, or site.* (with an optional :locale)."
+                "description": "theme, navigation, popups, chat, permalinks, projects, cookies, integrations, or site.* (with an optional :locale)."
               },
               "value": {
                 "description": "Checked against the schema its own admin screen saves with."

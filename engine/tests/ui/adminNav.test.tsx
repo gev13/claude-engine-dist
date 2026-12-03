@@ -1,6 +1,9 @@
 // @vitest-environment jsdom
-import { describe, expect, it } from 'vitest';
-import { ADMIN_NAV } from '@/components/admin/Sidebar';
+import { cleanup, render } from '@testing-library/react';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+
+vi.mock('next/navigation', () => ({ usePathname: () => '/admin' }));
+import { ADMIN_NAV, Sidebar } from '@/components/admin/Sidebar';
 import { PERMISSIONS } from '@/server/auth/rbac';
 import { ROLES, type Role } from '@/lib/roles';
 
@@ -46,6 +49,7 @@ const GATE: Record<string, keyof typeof PERMISSIONS> = {
   '/admin/navigation': 'navigation:write',
   '/admin/popups': 'popups:write',
   '/admin/cookies': 'popups:write',
+  '/admin/chat': 'popups:write',
   '/admin/permalinks': 'settings:write',
   // Not `popups:*` like the chrome above it: this row loads on every page of
   // the site, which is the reach Appearance and the theme have.
@@ -98,5 +102,21 @@ describe('the admin sidebar', () => {
     for (const href of ['/admin/users', '/admin/security', '/admin/backups', '/admin/audit', '/admin/settings']) {
       expect(forEditor, href).not.toContain(href);
     }
+  });
+});
+
+/* 3.40 — a feature a site has not switched on (Settings → Features) is left out of its menu. */
+describe('features a site may not use', () => {
+  afterEach(cleanup);
+  const hrefs = (container: HTMLElement) => [...container.querySelectorAll('nav a')].map((a) => a.getAttribute('href'));
+
+  it('leaves the live chat out until the site switches it on', () => {
+    expect(hrefs(render(<Sidebar role="admin" name="A" siteName="S" />).container)).not.toContain('/admin/chat');
+    cleanup();
+    expect(hrefs(render(<Sidebar role="admin" name="A" siteName="S" features={['liveChat']} />).container)).toContain('/admin/chat');
+  });
+
+  it('still follows the role once it is on', () => {
+    expect(hrefs(render(<Sidebar role="editor" name="E" siteName="S" features={['liveChat']} />).container)).not.toContain('/admin/chat');
   });
 });

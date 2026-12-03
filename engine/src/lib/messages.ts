@@ -119,6 +119,23 @@ export const MESSAGES = {
   'form.attached': 'Attached: {name}',
   'form.invalid': 'That does not look right.',
 
+  /* ── The live chat widget (3.40) — each one replaced by the widget's own words when they are set ── */
+  'chat.open': 'Questions? Ask us',
+  'chat.close': 'Close',
+  'chat.back': 'Back',
+  'chat.title': 'How can we help?',
+  'chat.services': 'What we do',
+  'chat.faq': 'Questions and answers',
+  'chat.messagePrompt': 'Didn’t find your answer?',
+  'chat.messageButton': 'Send us a message',
+  'chat.messageTitle': 'Send us a message',
+  'chat.learnMore': 'Learn more',
+  'chat.loading': 'Loading…',
+  'chat.failed': 'That did not load.',
+  'chat.retry': 'Try again',
+  'chat.search': 'Search the answers',
+  'chat.noMatch': 'No answer matched that.',
+
   /* ── Bot protection (2.16) ─────────────────────────────────────────────── */
   'media.pauseBackground': 'Pause background video',
   'media.playBackground': 'Play background video',

@@ -10,6 +10,42 @@ improvements.
 
 ---
 
+## 3.40.0 — 2026-12-03
+
+**A live chat widget: your services, answers to common questions and a message form, in a corner of the site.**
+
+New:
+
+- **Live chat** (Design → Live chat). A button in a corner of the site opens
+  a small help panel with three parts: the services, each with a short text
+  and a link; questions and answers, optionally in groups; and "Didn't find
+  your answer? Send us a message", which opens a form inside the panel. No AI
+  and nobody has to be online: it shows only what is written on the screen.
+  - The form is an ordinary form block, so CAPTCHA, the email, the
+    autoresponder, hidden fields and webhooks work as for any form. Messages
+    arrive in Enquiries → Form submissions; a webhook filtered on the form's
+    name sends them on (the request is described in `docs/live-chat.md`).
+  - Pages, screens, corner, colours (the site's, an alternative scheme or its
+    own), icon and every word are set on the screen; other languages are
+    translated in Site translations → Live chat.
+  - Groups of questions fold under their names, and from eight questions a
+    search box finds an answer as you type. On phones the panel slides up
+    from the bottom of the screen.
+  - Keyboard and screen readers: focus moves to the panel's title on opening,
+    Escape closes it and returns focus to the button. A link to `#chat` opens
+    it; `#chat-message` opens it on the form.
+  - The services and questions load when a visitor first points at or presses
+    the button, so a page carries only the button and the form (about 6 KB).
+- **Settings → Features → Live chat.** A site has the live chat only once an
+  administrator switches it on here; until then the *Live chat* entry is left
+  out of the menu and the site loads nothing for it. Then the widget itself
+  is switched on on its own screen.
+
+Unchanged: a site that does not switch it on draws exactly as before. The
+widget's settings and translations travel with a content export.
+
+---
+
 ## 3.39.1 — 2026-12-01
 
 **An overlay card's narrowed words follow its alignment.**

@@ -10,6 +10,7 @@ import { ENGINE_VERSION } from '@/lib/version';
 // One object for every render: the screen copies `data` into state in an effect keyed on it.
 const loaded = vi.hoisted(() => ({ items: [] }));
 vi.mock('swr', () => ({ default: () => ({ data: loaded, isLoading: false, mutate: vi.fn() }) }));
+vi.mock('next/navigation', () => ({ useRouter: () => ({ refresh: vi.fn() }) }));
 vi.mock('@/lib/admin/client', () => ({ api: vi.fn(), fetcher: vi.fn(), ApiError: class ApiError extends Error {} }));
 
 const { SettingsScreen } = await import('../../src/app/(system)/admin/(panel)/settings/SettingsScreen');

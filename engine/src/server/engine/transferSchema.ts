@@ -120,7 +120,7 @@ export function transferJsonSchema(): Record<string, unknown> {
     items: {
       type: 'object',
       properties: {
-        key: { type: 'string', description: 'theme, navigation, popups, permalinks, projects, cookies, integrations, or site.* (with an optional :locale).' },
+        key: { type: 'string', description: 'theme, navigation, popups, chat, permalinks, projects, cookies, integrations, or site.* (with an optional :locale).' },
         value: { description: 'Checked against the schema its own admin screen saves with.' },
       },
       required: ['key', 'value'],

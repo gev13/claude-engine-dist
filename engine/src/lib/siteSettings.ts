@@ -111,6 +111,11 @@ export const siteSettingsSchema = z.object({
   /* 3.32 — the platform's generator and creator tags in every page's source. Off unless switched on. */
   platformCredits: z.boolean().optional(),
 
+  /* 3.40 — features a site may not want at all. Off until switched on: while off, the feature's
+     admin screen leaves the menu and the site renders nothing for it, whatever its own settings say. */
+  /** The live chat widget (Design → Live chat): its menu entry, the widget on the site and its message form. */
+  liveChat: z.boolean().optional(),
+
   /* 3.32 — /.well-known/security.txt (RFC 9116). Served only with a contact and an expiry still ahead
      (lib/securityTxt.ts decides); each value is checked again there before it is written. */
   securityContact: z.array(z.string().trim().max(200)).max(5).optional(),
@@ -242,6 +247,7 @@ export const SITE_SETTING_FIELDS = {
   'seo.lowercaseUrls': 'lowercaseUrls',
   'site.region': 'region',
   'seo.platformCredits': 'platformCredits',
+  'features.liveChat': 'liveChat',
   'securitytxt.contact': 'securityContact',
   'securitytxt.expires': 'securityExpires',
   'securitytxt.languages': 'securityLanguages',
@@ -264,6 +270,7 @@ export const PORTABLE_SEO_KEYS = [
   'seo.sitemapStyle',
   'seo.sitemapImages',
   'seo.platformCredits',
+  'features.liveChat',
   'pages.notFoundPageId',
   'pages.notFoundLinkLabel',
   'pages.notFoundLinkHref',

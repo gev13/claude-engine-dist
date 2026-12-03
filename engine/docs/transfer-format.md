@@ -62,7 +62,7 @@ Every row, before anything is written, as the editor's own save would:
   refused;
 - **redirects** — the checks a typed redirect meets; pattern rules only for
   an administrator;
-- **settings** — only `theme`, `navigation`, `popups`, `permalinks`,
+- **settings** — only `theme`, `navigation`, `popups`, `chat`, `permalinks`,
   `projects`, `cookies`, `integrations` and `site.*`, each against the
   schema its screen saves with;
 - **references** — a link to something neither in the archive nor on the

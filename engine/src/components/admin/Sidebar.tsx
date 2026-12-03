@@ -8,7 +8,10 @@ import { api } from '@/lib/admin/client';
 import { cn } from '@/lib/utils';
 import type { Role } from '@/server/auth/rbac';
 
-export type NavItem = { label: string; href: string; roles?: Role[]; exact?: boolean };
+/** A site feature an entry belongs to (3.40): the entry is left out while Settings → Features has it off. */
+export type NavFeature = 'liveChat';
+
+export type NavItem = { label: string; href: string; roles?: Role[]; exact?: boolean; feature?: NavFeature };
 
 /** WordPress-shaped information architecture, per the specification. */
 export const ADMIN_NAV: { section?: string; items: NavItem[] }[] = [
@@ -46,6 +49,8 @@ export const ADMIN_NAV: { section?: string; items: NavItem[] }[] = [
       { label: 'Appearance', href: '/admin/appearance', roles: ['admin', 'manager'] },
       { label: 'Menus', href: '/admin/navigation', roles: ['admin', 'manager'] },
       { label: 'Popups', href: '/admin/popups', roles: ['admin', 'manager'] },
+      // 3.40 — `popups:*`, like the cookie notice: chrome over every page.
+      { label: 'Live chat', href: '/admin/chat', roles: ['admin', 'manager'], feature: 'liveChat' },
       // `savedBlocks:write` — a synced block is on every page that uses it.
       { label: 'My blocks', href: '/admin/saved-blocks', roles: ['admin', 'manager'] },
       { label: 'Cookie notice', href: '/admin/cookies', roles: ['admin', 'manager'] },
@@ -78,7 +83,18 @@ export const ADMIN_NAV: { section?: string; items: NavItem[] }[] = [
   },
 ];
 
-export function Sidebar({ role, name, siteName }: { role: Role; name: string; siteName: string }) {
+export function Sidebar({
+  role,
+  name,
+  siteName,
+  features = [],
+}: {
+  role: Role;
+  name: string;
+  siteName: string;
+  /** The features this site has switched on in Settings. */
+  features?: NavFeature[];
+}) {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
 
@@ -116,7 +132,7 @@ export function Sidebar({ role, name, siteName }: { role: Role; name: string; si
 
         <nav className="flex-1 overflow-y-auto py-4" aria-label="Admin">
           {ADMIN_NAV.map((group, i) => {
-            const items = group.items.filter((item) => !item.roles || item.roles.includes(role));
+            const items = group.items.filter((item) => (!item.roles || item.roles.includes(role)) && (!item.feature || features.includes(item.feature)));
             if (items.length === 0) return null;
             return (
               <div key={group.section ?? i} className="mb-5">

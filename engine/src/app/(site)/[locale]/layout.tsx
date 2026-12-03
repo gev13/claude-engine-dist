@@ -20,6 +20,7 @@ import { isInstalled } from '@/server/install/status';
 import { getServiceCatalogue } from '@/server/content/services';
 import { getSiteSettings } from '@/server/content/siteSettings';
 import { getPopups } from '@/server/content/popups';
+import { getSiteChat } from '@/server/content/chat';
 import { getCookieNotice } from '@/server/content/cookies';
 import { getSiteCode } from '@/server/content/code';
 import { safeCss } from '@/lib/customCode';
@@ -40,6 +41,7 @@ import { getMessages } from '@/server/content/messages';
 import { MessagesProvider } from '@/components/site/Messages';
 import { LocaleLinksProvider } from '@/components/ui/LocaleLinks';
 import { Popups } from '@/components/site/Popups';
+import { Chat } from '@/components/site/Chat';
 import { CookieNotice } from '@/components/site/CookieNotice';
 import { getPermalinks } from '@/server/routing/config';
 import { blogIndexPath } from '@/lib/permalinks';
@@ -137,7 +139,7 @@ export default async function SiteLayout({
 
   /* Menus, the site's own details and popups all follow the language, each
      falling back to the shared value when nobody has translated it. */
-  const [theme, navigation, catalogue, settings, popups, messages, cookies, code, permalinks, integrations, captcha, siteSchema] = await Promise.all([
+  const [theme, navigation, catalogue, settings, popups, messages, cookies, code, permalinks, integrations, captcha, siteSchema, chat] = await Promise.all([
     getTheme(),
     getNavigation(locale),
     getServiceCatalogue(),
@@ -150,6 +152,8 @@ export default async function SiteLayout({
     getIntegrations(),
     getPublicCaptcha(),
     getSiteSchema(locale),
+    // 3.40 — the live chat widget, in this language.
+    getSiteChat(locale),
   ]);
   /* Any tag switched on loads through /integrations.js, which also holds each
      one back until its consent category is granted (2.16). */
@@ -369,6 +373,8 @@ export default async function SiteLayout({
           {chrome.backToTop && <BackToTop />}
           {/* 3.39 — whole words, for every language or this one. */}
           {(theme.wholeWords === true || theme.localeTypography?.[locale]?.wholeWords === true) && <WholeWords />}
+          {/* 3.40 — nothing at all unless switched on and holding something to show. */}
+          <Chat chat={chat} messages={messages} locale={locale} defaultLocale={config.defaultLocale} />
           <Popups popups={popups} locale={locale} />
           {/* Last, and above the popups: it is the one thing a visitor is being
               asked to answer before carrying on. */}

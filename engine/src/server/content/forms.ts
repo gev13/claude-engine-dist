@@ -1,6 +1,7 @@
 import 'server-only';
 import { type AnyBlock, blockSchemas } from '@/lib/blocks';
 import { localeConfig, splitLocale } from '@/lib/locales';
+import { getSiteChat } from './chat';
 import { getPopups } from './popups';
 import { resolvePath } from './resolve';
 import { expandSavedBlocks } from './savedBlocks';
@@ -51,6 +52,14 @@ export async function findForm(path: string, id: string): Promise<FormProps | nu
   if (onPage) return onPage;
   for (const popup of await getPopups()) {
     const hit = findIn(await expandSavedBlocks(popup.blocks as unknown as AnyBlock[], locale), id);
+    if (hit) return hit;
+  }
+  /* 3.40 — the live chat's "send us a message", in the language the page was
+     in: a translated choice must be checked against its translated options. A
+     widget switched off takes no messages. */
+  const chat = await getSiteChat(locale);
+  if (chat.enabled && chat.showMessage) {
+    const hit = findIn(await expandSavedBlocks(chat.blocks as unknown as AnyBlock[], locale), id);
     if (hit) return hit;
   }
   return null;

@@ -1,6 +1,14 @@
 {
-  "latest": "3.39.1",
+  "latest": "3.40.0",
   "releases": [
+    {
+      "version": "3.40.0",
+      "date": "2026-12-03",
+      "summary": "New: a live chat widget (Design → Live chat) with services, grouped answers with search and a message form that goes through the normal forms, webhooks included. A site gets it in Settings → Features; until then nothing changes.",
+      "requiresMigration": false,
+      "minNode": "22.12.0",
+      "url": "https://github.com/gev13/claude-engine-dist/blob/main/CHANGELOG.md"
+    },
     {
       "version": "3.39.1",
       "date": "2026-12-01",

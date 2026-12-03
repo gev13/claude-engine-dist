@@ -91,6 +91,19 @@ export const Icon = {
       <path d="M8.2 10.8l7.6-4.4M8.2 13.2l7.6 4.4" />
     </Svg>
   ),
+  /** 3.40 — the live chat's launcher. */
+  Chat: (p: P) => (
+    <Svg {...p}>
+      <path d="M20 12a7.5 7.5 0 0 1-11.2 6.5L4 20l1.5-4.6A7.5 7.5 0 1 1 20 12z" />
+    </Svg>
+  ),
+  Question: (p: P) => (
+    <Svg {...p}>
+      <circle cx="12" cy="12" r="9" />
+      <path d="M9.6 9.3a2.5 2.5 0 0 1 4.9.7c0 1.7-2.5 2.2-2.5 3.8" />
+      <path d="M12 17.2h.01" />
+    </Svg>
+  ),
   Mail: (p: P) => (
     <Svg {...p}>
       <rect x="3" y="5" width="18" height="14" rx="2" />

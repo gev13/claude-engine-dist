@@ -1,5 +1,6 @@
 'use client';
 
+import { useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import useSWR from 'swr';
 import { PageHeader } from '@/components/admin/PageHeader';
@@ -140,6 +141,13 @@ const KNOWN: KnownField[] = [
     kind: 'boolean',
     hint: `adds <meta name="generator"> and <meta name="creator"> naming ${PLATFORM_NAME} and ${PLATFORM_CREATOR}. Off by default: it tells a visitor which platform the site runs on`,
   },
+  // 3.40 — features a site may not need. Off until switched on.
+  {
+    key: 'features.liveChat',
+    label: 'Live chat',
+    kind: 'boolean',
+    hint: 'a help button in a corner of the site with your services, answers to common questions and a message form. On, it appears under Design → Live chat, where it is set up and shown; off, it leaves the menu and the site shows nothing for it',
+  },
   // 3.32 — /.well-known/security.txt (RFC 9116)
   { key: 'securitytxt.contact', label: 'Security contact', kind: 'list', hint: 'where to report a vulnerability: an email address, an https:// page or tel:+…; several separated by commas' },
   { key: 'securitytxt.expires', label: 'Expires', kind: 'text', hint: 'a date, e.g. 2027-10-31 — less than a year ahead; after it the file is no longer served' },
@@ -182,6 +190,7 @@ export function SettingsScreen() {
 
 function SettingsScreenInner() {
   const { toast } = useToast();
+  const router = useRouter();
   const { data, isLoading, mutate } = useSWR<ListResponse>('/api/admin/settings', fetcher);
 
   const [text, setText] = useState<Record<string, string>>({});
@@ -250,6 +259,8 @@ function SettingsScreenInner() {
       await api('/api/admin/settings', { method: 'PATCH', json: { values } });
       toast(`Saved ${Object.keys(values).length} setting${Object.keys(values).length === 1 ? '' : 's'}.`, 'success');
       await mutate();
+      // A feature switched on or off adds or removes its screen in the menu, which the server layout draws.
+      if (Object.keys(values).some((key) => key.startsWith('features.'))) router.refresh();
     } catch (error) {
       toast(errorMessage(error, 'Could not save the settings.'), 'error');
     } finally {
@@ -288,6 +299,22 @@ function SettingsScreenInner() {
           <Panel title="SEO">
             <div className="space-y-4">
               {KNOWN.filter((field) => field.key.startsWith('seo.')).map((field) => (
+                <KnownInput
+                  key={field.key}
+                  field={field}
+                  text={text[field.key] ?? ''}
+                  checked={flags[field.key] ?? false}
+                  onText={(value) => setText((current) => ({ ...current, [field.key]: value }))}
+                  onCheck={(value) => setFlags((current) => ({ ...current, [field.key]: value }))}
+                />
+              ))}
+            </div>
+          </Panel>
+
+          <Panel title="Features">
+            <div className="space-y-4">
+              <p className="m-0 text-[13px] text-smoke">Parts of the engine a site may not need. Switch one on to give this site its screen in the menu.</p>
+              {KNOWN.filter((field) => field.key.startsWith('features.')).map((field) => (
                 <KnownInput
                   key={field.key}
                   field={field}

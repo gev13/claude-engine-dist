@@ -16,6 +16,7 @@ import { navigationSchema } from '@/lib/navigation';
 import { pageAppearanceSchema } from '@/lib/pageAppearance';
 import { permalinksSchema } from '@/lib/permalinks';
 import { popupsSchema } from '@/lib/popups';
+import { chatSchema, chatTranslationSchema } from '@/lib/chat';
 import { projectOptionsSchema, projectTemplateSchema } from '@/lib/projects';
 import { normalisePath } from '@/lib/redirectRules';
 import { PORTABLE_SEO_KEYS, SITE_SETTING_FIELDS, siteSettingsSchema } from '@/lib/siteSettings';
@@ -317,6 +318,21 @@ export function checkSetting(key: string, value: unknown): { ok: true; value: un
     const field = SITE_SETTING_FIELDS[base as keyof typeof SITE_SETTING_FIELDS];
     const parsed = siteSettingsSchema.shape[field].safeParse(value);
     return parsed.success ? { ok: true, value: parsed.data } : { ok: false, reason: `${key}: ${parsed.error.issues[0]?.message ?? 'not valid'}.` };
+  }
+  // 3.40 — the live chat: the widget, or one language's words for it (only words, never blocks).
+  if (base === 'chat') {
+    if (key !== base) {
+      const words = chatTranslationSchema.safeParse(value);
+      return words.success ? { ok: true, value: words.data } : { ok: false, reason: `${key} is not valid (${words.error.issues[0]?.message}).` };
+    }
+    const chat = chatSchema.safeParse(value);
+    if (!chat.success) {
+      const issue = chat.error.issues[0];
+      return { ok: false, reason: `${key} is not valid (${issue?.path.join('.') || 'value'}: ${issue?.message}).` };
+    }
+    const problems = collectInvalidBlocks(chat.data.blocks as unknown as AnyBlock[]);
+    if (problems.length > 0) return { ok: false, reason: `${key}: ${problems[0]}.` };
+    return { ok: true, value: { ...chat.data, blocks: parseBlocks(chat.data.blocks as unknown as AnyBlock[]) } };
   }
   const schema = SETTING_SCHEMAS[base];
   if (!schema) return { ok: false, reason: `${key} is not a setting that travels.` };

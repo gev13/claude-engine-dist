@@ -384,6 +384,7 @@ async function main() {
     '/api/admin/redirects',
     '/api/admin/newsletter',
     '/api/admin/popups',
+    '/api/admin/chat',
     '/api/admin/submissions',
     '/api/admin/templates',
     '/api/admin/email',

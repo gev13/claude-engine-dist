@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import useSWR from 'swr';
 import { PageHeader } from '@/components/admin/PageHeader';
-import { AdminButton, Alert, EmptyState, Field, Input, Panel, Select, Spinner } from '@/components/admin/ui';
+import { AdminButton, Alert, EmptyState, Field, Input, Panel, Select, Spinner, Textarea } from '@/components/admin/ui';
 import { ToastProvider, useToast } from '@/components/admin/useToast';
 import { api, fetcher } from '@/lib/admin/client';
 import { localeName } from '@/lib/locales';
@@ -30,6 +30,8 @@ type Loaded = {
   main?: boolean;
   site: { key: string; source: string; target: string }[];
   menus: { path: string; key: string; source: string; target: string }[];
+  /** 3.40 — the live chat's words. */
+  chat: { path: string; key: string; source: string; target: string }[];
   words: { key: string; source: string; target: string }[];
 };
 
@@ -67,6 +69,7 @@ function Inner({ locales, defaultLocale }: { locales: string[]; defaultLocale: s
 
   const [site, setSite] = useState<Record<string, string>>({});
   const [menus, setMenus] = useState<Record<string, string>>({});
+  const [chat, setChat] = useState<Record<string, string>>({});
   const [words, setWords] = useState<Record<string, string>>({});
   const [busy, setBusy] = useState(false);
 
@@ -74,6 +77,7 @@ function Inner({ locales, defaultLocale }: { locales: string[]; defaultLocale: s
     if (!data) return;
     setSite(Object.fromEntries(data.site.map((row) => [row.key, row.target])));
     setMenus(Object.fromEntries(data.menus.map((row) => [row.path, row.target])));
+    setChat(Object.fromEntries((data.chat ?? []).map((row) => [row.path, row.target])));
     setWords(Object.fromEntries(data.words.map((row) => [row.key, row.target])));
   }, [data]);
 
@@ -83,13 +87,14 @@ function Inner({ locales, defaultLocale }: { locales: string[]; defaultLocale: s
   const remaining = data && !data.main
     ? data.site.filter((row) => !(site[row.key] ?? '').trim()).length +
       data.menus.filter((row) => !(menus[row.path] ?? '').trim()).length +
+      (data.chat ?? []).filter((row) => !(chat[row.path] ?? '').trim()).length +
       data.words.filter((row) => !(words[row.key] ?? '').trim()).length
     : 0;
 
   async function save() {
     setBusy(true);
     try {
-      await api('/api/admin/site-translations', { method: 'PUT', json: { locale, site, menus, words } });
+      await api('/api/admin/site-translations', { method: 'PUT', json: { locale, site, menus, words, ...(main ? {} : { chat }) } });
       await mutate();
       toast('Saved.', 'success');
     } catch (error) {
@@ -173,6 +178,34 @@ function Inner({ locales, defaultLocale }: { locales: string[]; defaultLocale: s
               </>
             )}
           </Panel>
+
+          {(data.chat ?? []).length > 0 && (
+            <Panel title={`Live chat (${data.chat.length})`}>
+              <p className="m-0 mb-4 text-[13px] leading-relaxed text-smoke">
+                The widget’s words, services, questions and message form. Its colours, pages and links are shared; a question added later shows in the main language until it is translated here.
+              </p>
+              <div className="flex flex-col gap-4">
+                {data.chat.map((row) => (
+                  <Pair key={row.path} label={row.key} source={row.source}>
+                    {row.source.length > 90 ? (
+                      <Textarea
+                        rows={4}
+                        value={chat[row.path] ?? ''}
+                        placeholder="—"
+                        onChange={(event) => setChat({ ...chat, [row.path]: event.target.value })}
+                      />
+                    ) : (
+                      <Input
+                        value={chat[row.path] ?? ''}
+                        placeholder="—"
+                        onChange={(event) => setChat({ ...chat, [row.path]: event.target.value })}
+                      />
+                    )}
+                  </Pair>
+                ))}
+              </div>
+            </Panel>
+          )}
             </>
           )}
 

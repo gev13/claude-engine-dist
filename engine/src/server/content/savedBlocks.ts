@@ -77,7 +77,7 @@ export async function expandSavedBlocks(blocks: readonly AnyBlock[], locale?: Lo
 
 /* ── The usage index ─────────────────────────────────────────────────────── */
 
-export type UsageKind = 'page' | 'post' | 'project' | 'popups' | 'projectTemplate' | 'blogArchive' | 'savedBlock';
+export type UsageKind = 'page' | 'post' | 'project' | 'popups' | 'projectTemplate' | 'blogArchive' | 'savedBlock' | 'chat';
 
 /**
  * Record which saved blocks one piece of content uses, replacing what was
@@ -148,6 +148,10 @@ export async function rebuildUsageIndex(): Promise<void> {
       const base = row.key.split(':')[0];
       if (base === 'popups' && Array.isArray(row.value)) {
         await recordUsage('popups', row.key, (row.value as { blocks?: AnyBlock[] }[]).flatMap((popup) => popup.blocks ?? []));
+      }
+      // 3.40 — the live chat's message blocks; its translations hold words only, never blocks.
+      if (row.key === 'chat' && row.value && typeof row.value === 'object') {
+        await recordUsage('chat', row.key, ((row.value as { blocks?: AnyBlock[] }).blocks ?? []) as AnyBlock[]);
       }
       if (base === 'projects' && row.value && typeof row.value === 'object') {
         await recordUsage('projectTemplate', row.key, ((row.value as { cta?: AnyBlock[] }).cta ?? []) as AnyBlock[]);

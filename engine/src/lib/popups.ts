@@ -25,7 +25,7 @@ export const POPUP_POSITION_LABELS: Record<PopupPosition, string> = {
 };
 
 /** "/pricing" is one page; "/blog/*" is /blog and everything under it. */
-const pathPattern = z
+export const pagePathPattern = z
   .string()
   .trim()
   .max(200)
@@ -51,7 +51,7 @@ export const popupSchema = z.object({
   /** For `days`: how long after it was closed before it may show again. */
   days: z.number().int().min(1).max(365).default(7),
   pages: z.enum(['all', 'only', 'except']).default('all'),
-  paths: z.array(pathPattern).max(20).default([]),
+  paths: z.array(pagePathPattern).max(20).default([]),
   devices: z.enum(['all', 'desktop', 'mobile']).default('all'),
   /** Dim the page behind a centred popup; a click on the dimmed page closes it. */
   overlay: z.boolean().default(true),

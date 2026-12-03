@@ -9,6 +9,8 @@ import { audit } from '@/server/auth/audit';
 import { clientIp } from '@/server/auth/rateLimit';
 import { revalidateEverything } from '@/server/content/revalidate';
 import { localeKey } from '@/server/content/localisedSettings';
+import { getChatTranslation } from '@/server/content/chat';
+import { CHAT_SETTING_KEY, chatLabel, chatStrings, cleanChatTranslation, resolveChat } from '@/lib/chat';
 import { db } from '@/server/db';
 import { settings } from '@/server/db/schema';
 
@@ -70,6 +72,7 @@ export async function GET(request: Request) {
         main: true,
         site: [],
         menus: [],
+        chat: [],
         words: (Object.keys(MESSAGES) as MessageKey[]).map((key) => ({
           key,
           source: MESSAGES[key],
@@ -86,7 +89,11 @@ export async function GET(request: Request) {
       suffix(MESSAGES_SETTING_KEY),
       ...SITE_KEYS,
       ...SITE_KEYS.map(suffix),
+      CHAT_SETTING_KEY,
     ]);
+    /* 3.40 — the live chat's words: the main language's, beside what this language has for each. */
+    const chatSource = resolveChat(raw.get(CHAT_SETTING_KEY));
+    const chatTarget = await getChatTranslation(locale);
 
     /* Menus: the original's labels, beside whatever has been written for them. */
     const sourceNav = raw.get(NAVIGATION_KEY) ?? {};
@@ -114,6 +121,12 @@ export async function GET(request: Request) {
           target: current && current !== entry.value ? current : '',
         };
       }),
+      chat: chatStrings(chatSource).map((entry) => ({
+        path: entry.path,
+        key: chatLabel(entry.path),
+        source: entry.value,
+        target: chatTarget[entry.path] ?? '',
+      })),
       words: (Object.keys(MESSAGES) as MessageKey[]).map((key) => ({
         key,
         source: MESSAGES[key],
@@ -127,6 +140,8 @@ const schema = z.object({
   locale: z.string().trim().min(2).max(8),
   site: z.record(z.string(), z.string().max(500)).default({}),
   menus: z.record(z.string(), z.string().max(500)).default({}),
+  /** 3.40 — the live chat's words, by path (lib/chat.ts). Sent whole: an empty box removes that translation. */
+  chat: z.record(z.string().max(300), z.string().max(4000)).optional(),
   words: z.record(z.string(), z.string().max(1000)).default({}),
 });
 
@@ -181,6 +196,13 @@ export async function PUT(request: Request) {
       }
     }
 
+    // 3.40 — the live chat: only words the widget still has, written differently from the original.
+    if (input.chat) {
+      const raw = await readRaw([CHAT_SETTING_KEY]);
+      const strings = cleanChatTranslation(resolveChat(raw.get(CHAT_SETTING_KEY)), input.chat);
+      await writeSetting(suffix(CHAT_SETTING_KEY), { strings }, guard.user.id);
+    }
+
     // The engine's own words. Unknown keys are dropped rather than stored:
     // the catalogue is the contract.
     const words: Record<string, string> = {};
@@ -196,7 +218,7 @@ export async function PUT(request: Request) {
       actorEmail: guard.user.email,
       action: 'site.translations.update',
       targetType: 'site',
-      summary: `Updated the ${input.locale} translation of the site's menus, details and wording`,
+      summary: `Updated the ${input.locale} translation of the site's menus, details, live chat and wording`,
       ip: clientIp(request.headers),
     });
 

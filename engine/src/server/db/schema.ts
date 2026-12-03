@@ -570,7 +570,7 @@ export const savedBlockUsage = pgTable(
     savedBlockId: uuid('saved_block_id')
       .notNull()
       .references(() => savedBlocks.id, { onDelete: 'cascade' }),
-    /** `page`, `post`, `project`, `popups`, `projectTemplate`, `blogArchive` or `savedBlock`. */
+    /** `page`, `post`, `project`, `popups`, `chat`, `projectTemplate`, `blogArchive` or `savedBlock`. */
     contentType: varchar('content_type', { length: 20 }).notNull(),
     /** The row's id, or the settings key for content kept in settings. */
     contentId: varchar('content_id', { length: 120 }).notNull(),

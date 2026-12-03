@@ -21,11 +21,11 @@ export default async function PanelLayout({ children }: { children: React.ReactN
   if (!user) redirect('/admin/login');
 
   const name = [user.firstName, user.lastName].filter(Boolean).join(' ') || user.username;
-  const { name: siteName } = await getSiteSettings();
+  const { name: siteName, liveChat } = await getSiteSettings();
 
   return (
     <div className="min-h-dvh">
-      <Sidebar role={user.role} name={name} siteName={siteName} />
+      <Sidebar role={user.role} name={name} siteName={siteName} features={liveChat ? ['liveChat'] : []} />
       <div className="lg:pl-[248px]">
         <div className="mx-auto max-w-[1180px] px-5 py-16 lg:px-10 lg:py-10">{children}</div>
       </div>

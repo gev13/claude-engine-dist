@@ -58,7 +58,7 @@ export async function revalidateSavedBlockUsers(savedBlockId: string, seen = new
   const permalinks = await getPermalinks();
   const paths: string[] = [];
   for (const use of await usageOf(savedBlockId)) {
-    if (use.contentType === 'popups' || use.contentType === 'projectTemplate' || use.contentType === 'blogArchive') {
+    if (use.contentType === 'popups' || use.contentType === 'chat' || use.contentType === 'projectTemplate' || use.contentType === 'blogArchive') {
       revalidateEverything();
       return;
     }
@@ -117,6 +117,15 @@ export async function detachEverywhere(savedBlockId: string): Promise<number> {
     const next = (row.value as { blocks?: unknown }[]).map((popup) => ({ ...popup, blocks: detach(popup.blocks) }));
     await db.update(settings).set({ value: next, updatedAt: new Date() }).where(eq(settings.key, key));
     await recordUsage('popups', key, next.flatMap((popup) => popup.blocks as AnyBlock[]));
+  }
+
+  for (const key of byKind('chat')) {
+    const [row] = await db.select().from(settings).where(eq(settings.key, key)).limit(1);
+    if (!row || !row.value || typeof row.value !== 'object') continue;
+    const value = row.value as { blocks?: unknown };
+    const blocks = detach(value.blocks);
+    await db.update(settings).set({ value: { ...value, blocks }, updatedAt: new Date() }).where(eq(settings.key, key));
+    await recordUsage('chat', key, blocks as AnyBlock[]);
   }
 
   for (const key of byKind('projectTemplate')) {
