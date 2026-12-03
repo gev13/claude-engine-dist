@@ -25,6 +25,68 @@ type Words = {
   noMatch: string;
 };
 
+/**
+ * 3.40.1 — how far up the launcher must sit to clear a cookie notice along
+ * the bottom of the screen, in px from the bottom edge; 0 when it is not in
+ * the way. Only a notice in the launcher's own column and in the lower half
+ * of the screen counts; a modal one (with its scrim) covers everything, and
+ * is left alone. Horizontal overlap is judged on the widget's column, which
+ * lifting never moves, so the answer cannot flip-flop.
+ */
+export function cookieClearance(
+  notice: { top: number; bottom: number; left: number; right: number; height: number } | null,
+  widget: { left: number; right: number },
+  viewportHeight: number,
+  modal = false,
+): number {
+  if (!notice || modal || notice.height <= 0) return 0;
+  if (notice.right <= widget.left || notice.left >= widget.right) return 0;
+  if (notice.top < viewportHeight / 2 || notice.bottom < viewportHeight - 160) return 0;
+  return Math.ceil(viewportHeight - notice.top + 12);
+}
+
+/** Keeps `--he-chat-clear` on the widget in step with the cookie notice: it arrives after hydration and leaves once answered. */
+function useCookieClearance(root: React.RefObject<HTMLDivElement | null>, active: boolean) {
+  useEffect(() => {
+    const el = root.current;
+    if (!active || !el) return;
+    let frame = 0;
+    let watched: Element | null = null;
+    const sizes = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(() => schedule());
+    const measure = () => {
+      frame = 0;
+      const notice = document.querySelector('.he-cookie');
+      if (notice !== watched) {
+        if (watched) sizes?.unobserve(watched);
+        if (notice) {
+          sizes?.observe(notice);
+          // It may slide in: measure again once it has settled.
+          window.setTimeout(schedule, 450);
+        }
+        watched = notice;
+      }
+      const box = el.getBoundingClientRect();
+      const px = cookieClearance(notice?.getBoundingClientRect() ?? null, box, window.innerHeight, Boolean(document.querySelector('.he-cookie__scrim')));
+      if (px > 0) el.style.setProperty('--he-chat-clear', `${px}px`);
+      else el.style.removeProperty('--he-chat-clear');
+    };
+    function schedule() {
+      if (!frame) frame = window.requestAnimationFrame(measure);
+    }
+    const changes = new MutationObserver(schedule);
+    changes.observe(document.body, { childList: true, subtree: true });
+    window.addEventListener('resize', schedule);
+    measure();
+    return () => {
+      changes.disconnect();
+      sizes?.disconnect();
+      window.removeEventListener('resize', schedule);
+      if (frame) window.cancelAnimationFrame(frame);
+      el.style.removeProperty('--he-chat-clear');
+    };
+  }, [root, active]);
+}
+
 type Content = { state: 'idle' } | { state: 'loading' } | { state: 'failed' } | { state: 'ready'; data: ChatPanelData };
 
 /** The page's path in the main language's terms, so "/pricing" also matches "/hy/pricing". */
@@ -212,6 +274,7 @@ export function ChatShell({
   const [open, setOpen] = useState(false);
   const [view, setView] = useState<'home' | 'message'>('home');
   const [content, setContent] = useState<Content>({ state: 'idle' });
+  const root = useRef<HTMLDivElement>(null);
   const launcher = useRef<HTMLButtonElement>(null);
   const panel = useRef<HTMLDivElement>(null);
   const focusOnOpen = useRef<'title' | 'message' | null>(null);
@@ -295,10 +358,13 @@ export function ChatShell({
     return () => document.removeEventListener('keydown', onKey);
   }, [open, close]);
 
+  useCookieClearance(root, onPage);
+
   if (!onPage) return null;
 
   return (
     <div
+      ref={root}
       className={cn(
         'he-chat',
         `is-${settings.position}`,

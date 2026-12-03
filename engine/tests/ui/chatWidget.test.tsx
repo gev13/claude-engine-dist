@@ -6,7 +6,7 @@ let pathname = '/';
 vi.mock('next/navigation', () => ({ usePathname: () => pathname }));
 
 import { Chat } from '@/components/site/Chat';
-import { ChatShell } from '@/components/site/ChatShell';
+import { ChatShell, cookieClearance } from '@/components/site/ChatShell';
 import { chatPanelData, chatSchema } from '@/lib/chat';
 import { MESSAGES } from '@/lib/messages';
 
@@ -239,5 +239,31 @@ describe('finding an answer', () => {
     fireEvent.click(container.querySelector('.he-chat__launcher')!);
     await waitFor(() => expect(container.textContent).toContain('Branding'));
     expect(container.querySelector('input.he-chat__search')).toBeNull();
+  });
+});
+
+/* 3.40.1 — a cookie notice along the bottom of a phone covered the launcher until it was answered. */
+describe('a cookie notice in the way', () => {
+  const launcher = { left: 314, right: 370 };
+  const pill = { left: 16, right: 374, top: 749, bottom: 817, height: 68 };
+
+  it('lifts the launcher just above a notice along the bottom in its column', () => {
+    expect(cookieClearance(pill, launcher, 844)).toBe(844 - 749 + 12);
+  });
+
+  it('leaves it where it is otherwise', () => {
+    expect(cookieClearance(null, launcher, 844)).toBe(0);
+    // Desktop: a centred pill beside the launcher, not under it.
+    expect(cookieClearance({ left: 468, right: 972, top: 817, bottom: 873, height: 56 }, { left: 1364, right: 1420 }, 900)).toBe(0);
+    // A notice at the top of the screen, or one that is a modal over everything.
+    expect(cookieClearance({ ...pill, top: 20, bottom: 88 }, launcher, 844)).toBe(0);
+    expect(cookieClearance(pill, launcher, 844, true)).toBe(0);
+    // Hidden (no height).
+    expect(cookieClearance({ ...pill, height: 0 }, launcher, 844)).toBe(0);
+  });
+
+  it('writes nothing on the widget while there is no notice', () => {
+    const { container } = shell();
+    expect((container.querySelector('.he-chat') as HTMLElement).style.getPropertyValue('--he-chat-clear')).toBe('');
   });
 });

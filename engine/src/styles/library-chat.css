@@ -17,8 +17,10 @@
     --he-chat-oa: var(--he-chat-on-accent, var(--he-btn-primary-text, var(--color-bone)));
     --he-chat-b: var(--he-chat-bg, var(--color-surface));
     --he-chat-f: var(--he-chat-fg, var(--color-bone));
+    /* 3.40.1 — --he-chat-clear is written by the widget while a cookie notice sits in its way along the bottom. */
+    --he-chat-b0: max(calc(var(--he-chat-y, 20px) + env(safe-area-inset-bottom, 0px)), var(--he-chat-clear, 0px));
     position: fixed;
-    bottom: calc(var(--he-chat-y, 20px) + env(safe-area-inset-bottom, 0px));
+    bottom: var(--he-chat-b0);
     z-index: 70;
     display: flex;
     flex-direction: column;
@@ -69,7 +71,7 @@
     display: flex;
     flex-direction: column;
     width: min(380px, calc(100vw - 2 * var(--he-chat-x, 20px)));
-    max-height: min(640px, calc(100dvh - var(--he-chat-y, 20px) - 100px));
+    max-height: min(640px, calc(100dvh - var(--he-chat-b0) - 100px));
     overflow: hidden;
     border: 1px solid var(--color-hairline);
     border-radius: 18px;
@@ -238,7 +240,8 @@
 
   /* Phones: a sheet from the bottom edge, and the launcher steps aside while it is open. */
   @media (width <= 768px) {
-    .he-chat.is-open { inset: auto 0 0 0; gap: 0; }
+    /* Open, the sheet sits over a cookie notice along the bottom (it is back once the sheet closes). */
+    .he-chat.is-open { inset: auto 0 0 0; gap: 0; z-index: 93; }
     .he-chat.is-open .he-chat__launcher { display: none; }
     .he-chat__panel {
       width: 100vw;

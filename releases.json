@@ -1,6 +1,14 @@
 {
-  "latest": "3.40.0",
+  "latest": "3.40.1",
   "releases": [
+    {
+      "version": "3.40.1",
+      "date": "2026-12-03",
+      "summary": "Fix: the live chat's button moves up above a cookie notice along the bottom of the screen (it covered the button on phones) and drops back once the notice is answered; an open panel sits over the notice. Sites without the live chat are unchanged.",
+      "requiresMigration": false,
+      "minNode": "22.12.0",
+      "url": "https://github.com/gev13/claude-engine-dist/blob/main/CHANGELOG.md"
+    },
     {
       "version": "3.40.0",
       "date": "2026-12-03",

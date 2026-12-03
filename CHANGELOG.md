@@ -10,6 +10,22 @@ improvements.
 
 ---
 
+## 3.40.1 — 2026-12-03
+
+**The live chat's button moves up out of a cookie notice's way.**
+
+Fixed:
+
+- **A cookie notice along the bottom of the screen covered the live chat's
+  button** (on phones, where the notice spans the width) until a visitor
+  answered it. The button now sits just above a notice in its column and
+  drops back once the notice is gone; a notice elsewhere, or a modal one,
+  leaves it where it is. On phones an open chat panel sits over the notice,
+  which is back when the panel closes. Sites without the live chat are
+  unchanged.
+
+---
+
 ## 3.40.0 — 2026-12-03
 
 **A live chat widget: your services, answers to common questions and a message form, in a corner of the site.**
