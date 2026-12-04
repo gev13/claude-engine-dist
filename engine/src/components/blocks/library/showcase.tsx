@@ -25,6 +25,7 @@ import { CardTilt } from '@/components/site/CardTilt';
 import { cn } from '@/lib/utils';
 import { isLength } from '@/lib/theme';
 import { pictureZoom } from '@/lib/pictureZoom';
+import { expandVars, expands } from '@/lib/cardMotion';
 import { BlockHead } from '../parts';
 import { Carousel } from './Carousel';
 import { BgVideo, MediaFill, orderedSources } from './media';
@@ -377,6 +378,8 @@ export function GalleryBlock(p: P<'gallery'>) {
   // 3.28 — or each picture in its column in turn, on the same packed grid.
   const rowOrder = p.layout === 'masonry' && (p.masonryOrder === 'rows' || p.masonryOrder === 'turn');
   const viewer = p.viewer ?? {};
+  // 3.42 — the even grid's pictures widen under the pointer; the count shown is what the row's length is shared by.
+  const expand = p.layout === 'grid' && expands(p.expand);
 
   return (
     <section className={cn('he-lsec he-gal-sec', toneClass(p.tone))}>
@@ -385,7 +388,7 @@ export function GalleryBlock(p: P<'gallery'>) {
         <div className="he-cq">
           {rowOrder && <MasonryRows turn={p.masonryOrder === 'turn'} />}
           <ul
-            className={cn('he-gal he-swipe-track', `is-${p.layout}`, `is-gap-${p.gap}`, `is-${p.ratio}`, `is-hover-${p.hover}`, rowOrder && 'is-rows', p.gapLength && 'has-gap', p.cardCorners && 'is-card-corners', p.height && 'has-h', p.heightMobile && 'has-h-m')}
+            className={cn('he-gal he-swipe-track', `is-${p.layout}`, `is-gap-${p.gap}`, `is-${p.ratio}`, `is-hover-${p.hover}`, rowOrder && 'is-rows', p.gapLength && 'has-gap', p.cardCorners && 'is-card-corners', p.height && 'has-h', p.heightMobile && 'has-h-m', expand && 'is-expand')}
             style={
               {
                 '--cols': p.columns,
@@ -401,6 +404,7 @@ export function GalleryBlock(p: P<'gallery'>) {
                 ...(p.zoomIcon === 'touch' && p.zoomOffsetX && isLength(p.zoomOffsetX) ? { '--he-gal-zoom-x': p.zoomOffsetX } : {}),
                 ...(p.zoomIcon === 'touch' && p.zoomOffsetY && isLength(p.zoomOffsetY) ? { '--he-gal-zoom-y': p.zoomOffsetY } : {}),
                 ...(p.zoomIcon === 'touch' && p.zoomSize ? { '--he-gal-zoom': `${p.zoomSize}px` } : {}),
+                ...(expand ? { ...expandVars(p), '--he-gal-n': visible.length } : {}),
               } as CSSProperties
             }
             data-masonry-rows={rowOrder ? '' : undefined}

@@ -10,6 +10,28 @@ improvements.
 
 ---
 
+## 3.42.0 — 2026-12-04
+
+**Gallery pictures that widen under the pointer.**
+
+Added (off until set):
+
+- **Gallery, even grid → Widen the picture pointed at:** `expand` (1.05–4),
+  `expandDuration` (ms) and `expandEasing`, with the card grid's meaning and
+  checks. From tablets up, with a pointer that hovers, the picture under the
+  pointer (or focused with the keyboard) is that much wider than each of the
+  others; phones and touch screens are unchanged. The pictures keep their
+  height (the one set, or the shape's at rest) and stay filled, with their
+  own zoom and focus; corners, the magnifier and the viewer follow.
+  - On its own, the gallery lays the pictures shown in one row.
+  - In a sliding row (*Swipe sideways*), the row keeps its length: the picture
+    pointed at takes its share from the others, so the scroll position, the
+    arrows and their hiding at the ends stay. Snapping pauses while a picture
+    is wide, so a row scrolled to its end is not pulled back.
+  - With the option unset, every page draws as before.
+
+---
+
 ## 3.41.0 — 2026-12-04
 
 **The live chat can walk a visitor through a short conversation.**

@@ -865,3 +865,20 @@ Each of these is off until set; left empty, a page is drawn as before.
 - **Gallery pictures and the image block** have the picture zoom panel too.
 - **Any size field** takes `calc(100vw - 468px)`, also inside `max()` and
   friends.
+
+## Gallery pictures that widen (3.42)
+
+- **Gallery, even grid → Widen the picture pointed at** (e.g. 1.3), with the
+  card grid's widening length and easing. From tablets up, with a pointer
+  that hovers, the picture under the pointer (or focused with the keyboard)
+  is that much wider than each of the others; the pictures keep their height
+  — the one you set, or the shape's at rest — and stay filled, with their own
+  zoom and focus. Phones and touch screens are unchanged.
+- **On its own** the gallery lays the pictures shown in one row and shares its
+  width out, as the card grid does.
+- **In a sliding row** (*Swipe sideways*) the row keeps its length: the
+  picture pointed at takes its share from the others, so the row's scroll
+  position, its arrows and their hiding at the ends do not move. The card
+  width set for the row is the resting width.
+- The viewer, the magnifier (and its corner offsets) and the cards' corners
+  follow the widened picture.

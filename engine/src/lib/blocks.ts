@@ -33,7 +33,7 @@ import { SHARE_NETWORKS } from './share';
 import { formAfterSchema, formAutoresponderSchema, formFieldSchema, formHiddenSchema, formNotifySchema } from './forms';
 import { LOTTIE_PATH, LOTTIE_PLAY } from './lottie';
 import { projectCardSchema } from './projectCard';
-import { cardMotionFields } from './cardMotion';
+import { cardMotionFields, expandFields } from './cardMotion';
 import { pictureZoomFields } from './pictureZoom';
 
 /* ═══════════════════════════════════════════════════════════════════════════
@@ -657,6 +657,12 @@ export const blockSchemas = {
     zoomSize: z.number().int().min(24).max(96).optional(),
     /** 3.29 — the pictures' corners as the site's cards are (Appearance → Shape), instead of the radius above. */
     cardCorners: z.boolean().optional(),
+    /**
+     * 3.42 — the even grid: the picture pointed at (or focused by the keyboard)
+     * widens by this much (1.3) while the others narrow, from tablets up, with
+     * the card grid's length and easing; see `lib/cardMotion.ts`.
+     */
+    ...expandFields,
     images: z
       /* 2.17 — `videoUrl` makes the tile a moving picture (an uploaded film,
          muted and looped while on screen); `url` is its poster. */

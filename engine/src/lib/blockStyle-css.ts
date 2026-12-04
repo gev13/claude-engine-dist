@@ -343,7 +343,7 @@ function swipeTarget(root: string, isRow: boolean): string {
  * has already been told `column-reverse` at this width; swiping wins, and
  * has to say so rather than inherit a stacking rule.
  */
-function swipeCss(root: string, isRow: boolean, maxWidth: number, width?: number, arrowsBelow = false, arrowBox?: number): string {
+function swipeCss(root: string, isRow: boolean, maxWidth: number, width?: number, arrowsBelow = false, arrowBox?: number, expand = false): string {
   const target = swipeTarget(root, isRow);
   const share = typeof width === 'number' && Number.isInteger(width) && width >= 20 && width <= 100 ? width : 84;
   // 3.28 — room for buttons of their own size.
@@ -357,9 +357,52 @@ function swipeCss(root: string, isRow: boolean, maxWidth: number, width?: number
     `${target}::-webkit-scrollbar{display:none}` +
     /* A card shy of full width, so the sliver of the next one is the thing
        that says "this scrolls" — no arrows, no dots, no script. */
-    `${target}>*{flex:0 0 ${share}%;min-width:0;scroll-snap-align:start}` +
+    `${target}>*{flex:0 0 ${share}%;min-width:0;scroll-snap-align:start${expand ? swipeWidthVar(`${share}%`) : ''}}` +
     // 3.22 — room under the cards for the arrows placed there.
     (arrowsBelow ? `${target}{margin-bottom:${below}}` : '') +
+    `}` +
+    (expand ? swipeExpandCss(root, maxWidth) : '')
+  );
+}
+
+/**
+ * 3.42 — a gallery whose pictures widen (`gallery.expand`), sliding: its
+ * cards' width is also written as `--he-swipe-w`, in the gallery's container
+ * units (the track is as wide as its `.he-cq`, so a percentage of the track is
+ * the same number of `cqi`), which a height can use as well as a flex basis.
+ */
+const swipeWidthVar = (width: string) => `;--he-swipe-w:${width.replace(/(\d*\.?\d+)%/g, '$1cqi')}`;
+
+/**
+ * 3.42 — and its pictures share the row's length out: the one pointed at (or
+ * focused) n·w·f/(n−1+f), each other n·w/(n−1+f), so the row's length — its
+ * scroll positions and the arrows that follow them — never changes, even
+ * mid-transition. From tablets up, where it slides; the pointer wins over a
+ * picture the keyboard left focused. Specificity beats the card width above.
+ *
+ * Snapping is off while a picture is wide and comes back only once it has
+ * narrowed again (a discrete transition, delayed by the widening's length):
+ * a browser re-snaps a row whose cards change width, which moved a row
+ * scrolled to its end back by the difference and woke its arrow.
+ */
+function swipeExpandCss(root: string, maxWidth: number): string {
+  const g = `${root} .he-gal.is-expand`;
+  const n = 'var(--he-gal-n,1)';
+  const wide = `flex-basis:calc(var(--he-swipe-w) * ${n} * var(--he-expand) / (${n} - 1 + var(--he-expand)))`;
+  const narrow = `flex-basis:calc(var(--he-swipe-w) * ${n} / (${n} - 1 + var(--he-expand)))`;
+  const loose = 'scroll-snap-type:none;transition-delay:0s';
+  const at = `(width > 48rem) and (max-width:${maxWidth}px)`;
+  return (
+    `@media ${at}{` +
+    `${g}{transition:scroll-snap-type 0s calc(var(--he-expand-t,700ms) * var(--he-motion,1)) allow-discrete}` +
+    `${g}:has(>.he-gal__item :focus-visible){${loose}}` +
+    `${g}:has(>.he-gal__item :focus-visible)>.he-gal__item{${narrow}}` +
+    `${g}:has(>.he-gal__item :focus-visible)>.he-gal__item:has(:focus-visible){${wide}}` +
+    `}` +
+    `@media ${at} and (hover:hover){` +
+    `${g}:has(>.he-gal__item:hover){${loose}}` +
+    `${g}:has(>.he-gal__item:hover)>.he-gal__item:not(:hover){${narrow}}` +
+    `${g}:has(>.he-gal__item:hover)>.he-gal__item:hover{${wide}}` +
     `}`
   );
 }
@@ -417,6 +460,8 @@ export function blockStyleToCss(
   isRow = false,
   /** 3.23 — a column's rules are scoped to its own row (`.he-r-<row>>`): two rows may both have a column `c0`. */
   scope = '',
+  /** 3.42 — a gallery whose pictures widen: its sliding row shares the row's length out (`swipeExpandCss`). */
+  expand = false,
 ): string {
   if (!style || !isSafeBlockId(id)) return '';
 
@@ -627,20 +672,27 @@ export function blockStyleToCss(
     /* Its own media query rather than a line in the one above: the track
        rules carry their own selectors, and folding two selector sets into one
        block would mean emitting the wider one's declarations for both. */
-    if (style.swipeOn === key) parts.push(swipeCss(root, isRow, maxWidth, style.swipeWidth, style.swipeArrows === 'belowRight', style.swipeArrowBox));
+    if (style.swipeOn === key) parts.push(swipeCss(root, isRow, maxWidth, style.swipeWidth, style.swipeArrows === 'belowRight', style.swipeArrowBox, expand));
   }
   // 3.29 — a sliding row at every width.
-  if (style.swipeOn === 'always') parts.push(swipeCss(root, isRow, 100000, style.swipeWidth, style.swipeArrows === 'belowRight', style.swipeArrowBox));
+  if (style.swipeOn === 'always') parts.push(swipeCss(root, isRow, 100000, style.swipeWidth, style.swipeArrows === 'belowRight', style.swipeArrowBox, expand));
   // 3.34 — a section pinned to the scroll: the header's room, the counter's and the line's look.
   if (prefix === 'he-b' && style.scrollPin?.at?.length) parts.push(scrollPinCss(root, style.scrollPin));
   // 3.28 — the cards' share on tablets and phones (a grid that is not swiping there ignores it).
   if (style.swipeOn) {
     const target = swipeTarget(root, isRow);
+    /* 3.42 — a widening gallery is a flex line where it does not slide, so
+       there a card width would be a flex basis after all: its card widths
+       stop where the sliding stops. Every other grid ignores a basis, and its
+       rules are written as before. */
+    const slideTo = style.swipeOn === 'always' ? Infinity : (BREAKPOINTS.find((b) => b.key === style.swipeOn)?.maxWidth ?? Infinity);
+    const upTo = (max: number) => (expand ? Math.min(max || Infinity, slideTo) : max || Infinity);
+    const within = (max: number, rule: string) => (upTo(max) === Infinity ? rule : `@media (max-width:${upTo(max)}px){${rule}}`);
     for (const [share, max] of [
       [style.swipeWidthTablet, 1024],
       [style.swipeWidthMobile, 768],
     ] as const) {
-      if (typeof share === 'number' && Number.isInteger(share) && share >= 20 && share <= 100) parts.push(`@media (max-width:${max}px){${target}>*{flex:0 0 ${share}%}}`);
+      if (typeof share === 'number' && Number.isInteger(share) && share >= 20 && share <= 100) parts.push(within(max, `${target}>*{flex:0 0 ${share}%${expand ? swipeWidthVar(`${share}%`) : ''}}`));
     }
     // 3.37 — a card width as a length, over the share (a grid that is not swiping ignores a flex basis).
     for (const [width, max] of [
@@ -649,7 +701,8 @@ export function blockStyleToCss(
       [style.swipeCardWidthMobile, 768],
     ] as const) {
       const w = safe(width);
-      if (w && isLength(w)) parts.push(max ? `@media (max-width:${max}px){${target}>*{flex:0 0 ${w}}}` : `${target}>*{flex:0 0 ${w}}`);
+      const v = expand ? swipeWidthVar(w ?? '') : '';
+      if (w && isLength(w)) parts.push(within(max, `${target}>*{flex:0 0 ${w}${v}}`));
     }
     // 3.37 — the side buttons' distance in from the row's ends.
     if (style.swipeArrows === 'sides') {

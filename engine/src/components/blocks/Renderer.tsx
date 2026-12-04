@@ -4,6 +4,7 @@ import { BlockNameTag } from './BlockNameTag';
 import { parseBlocks } from '@/lib/blocks';
 import { blockStyleToCss, hasZoomedBackground, isSafeBlockId, rowToCss } from '@/lib/blockStyle-css';
 import { itemStyleToCss, type ItemStyle } from '@/lib/itemStyle';
+import { expands } from '@/lib/cardMotion';
 import { cn } from '@/lib/utils';
 import {
   CardGridBlock,
@@ -370,13 +371,20 @@ function cardCss(block: ParsedBlock): string {
   return cards.map((card, i) => itemStyleToCss(`.he-i-${block.id}-${i}`, card.style)).join('');
 }
 
+/** 3.42 — a gallery whose even grid's pictures widen, which its sliding row has to know about. */
+function galleryExpands(block: ParsedBlock): boolean {
+  if (block.type !== 'gallery') return false;
+  const props = block.props as { layout?: string; expand?: unknown };
+  return props.layout === 'grid' && expands(props.expand);
+}
+
 /** Every rule the tree needs, gathered in one pass so rows contribute theirs. */
 function collectCss(blocks: ParsedBlock[]): string {
   const parts: string[] = [];
 
   for (const block of blocks) {
     // A row keeps its grid one level in, so `swipeOn` has to aim differently.
-    parts.push(blockStyleToCss(block.id, block.style, 'he-b', block.type === 'row'));
+    parts.push(blockStyleToCss(block.id, block.style, 'he-b', block.type === 'row', '', galleryExpands(block)));
     parts.push(cardCss(block));
 
     if (block.type === 'row') {

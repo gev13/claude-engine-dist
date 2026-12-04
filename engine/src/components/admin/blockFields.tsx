@@ -3749,6 +3749,18 @@ function TypeFields({
             <PropSelect label="On hover" k="hover" fallback="zoom" options={[['zoom', 'Zoom in'], ['lift', 'Lift'], ['greyscale', 'Greyscale until hovered'], ['none', 'Nothing']]} props={props} set={set} />
             <PropSelect label="Captions" k="captions" fallback="none" options={[['none', 'Hidden'], ['below', 'Below each picture'], ['overlay', 'Over each picture']]} props={props} set={set} />
           </div>
+          {/* 3.42 — the even grid's pictures widen under the pointer, as the card grid's do. */}
+          {layout === 'grid' && (
+            <div className="grid gap-3 sm:grid-cols-3">
+              <OptNumber label="Widen the picture pointed at" hint="e.g. 1.3; empty, off. From tablets up: one row, or inside a sliding row its length shared out; phones unchanged" k="expand" step="0.05" props={props} set={set} />
+              {props.expand !== undefined && (
+                <>
+                  <OptNumber label="Widening length (ms)" k="expandDuration" step="1" props={props} set={set} />
+                  <OptSelect label="Easing" k="expandEasing" options={EASING_OPTIONS} props={props} set={set} />
+                </>
+              )}
+            </div>
+          )}
           <label className="flex items-center gap-2 text-[14px] text-ash">
             <input type="checkbox" className="h-4 w-4 accent-flare" checked={props.lightbox !== false} onChange={(e) => set({ ...props, lightbox: e.target.checked })} />
             Open pictures in a full-screen viewer

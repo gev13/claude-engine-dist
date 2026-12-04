@@ -78,13 +78,30 @@ export function cardMotion(p: Motion & { hover?: string; variant?: string }): { 
     style['--he-lift-room-t'] = `calc(${distance} + ${reach.up}px)`;
     style['--he-lift-room-b'] = `${reach.down}px`;
   }
-  if (p.variant === 'overlay' && typeof p.expand === 'number' && p.expand >= 1.05 && p.expand <= 4) {
+  if (p.variant === 'overlay' && expands(p.expand)) {
     className.push('is-expand');
     if (p.expandText === 'reveal') className.push('is-expand-reveal');
-    style['--he-expand'] = String(p.expand);
-    if (okMs(p.expandDuration) !== undefined) style['--he-expand-t'] = `${okMs(p.expandDuration)}ms`;
-    const ease = okEase(p.expandEasing);
-    if (ease) style['--he-expand-ease'] = ease;
+    Object.assign(style, expandVars(p));
   }
   return { className, style };
 }
+
+/** A widening factor the options accept. */
+export const expands = (value: unknown): value is number => typeof value === 'number' && value >= 1.05 && value <= 4;
+
+/** 3.42 — the widening's factor, length and easing as custom properties, checked again; nothing for a factor out of range. */
+export function expandVars(p: Pick<Motion, 'expand' | 'expandDuration' | 'expandEasing'>): Record<string, string> {
+  if (!expands(p.expand)) return {};
+  const style: Record<string, string> = { '--he-expand': String(p.expand) };
+  if (okMs(p.expandDuration) !== undefined) style['--he-expand-t'] = `${okMs(p.expandDuration)}ms`;
+  const ease = okEase(p.expandEasing);
+  if (ease) style['--he-expand-ease'] = ease;
+  return style;
+}
+
+/** 3.42 — the gallery's widening pictures: the card grid's three fields, with the same checks. */
+export const expandFields = {
+  expand: cardMotionFields.expand,
+  expandDuration: cardMotionFields.expandDuration,
+  expandEasing: cardMotionFields.expandEasing,
+};
