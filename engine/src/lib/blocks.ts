@@ -10,6 +10,7 @@ export const BLOCK_ID_PATTERN = /^[A-Za-z0-9_-]+$/;
 import {
   BG_POSITION,
   BG_SIZE,
+  BG_VALUE_MAX,
   GRADIENT_STOPS,
   type BlockStyle,
   blockStyleSchema,
@@ -507,8 +508,8 @@ export const blockSchemas = {
             color: z.string().trim().refine(isColor, 'Not a colour').optional(),
             imageUrl: mediaUrl.optional(),
             imageUrlMobile: mediaUrl.optional(),
-            size: z.string().trim().max(60).refine((v) => BG_SIZE.test(v) || ['cover', 'contain'].includes(v), 'cover, contain, or one or two of auto, a length or a percentage').optional(),
-            position: z.string().trim().max(60).refine((v) => BG_POSITION.test(v), 'One or two of a side, a length or a percentage').optional(),
+            size: z.string().trim().max(BG_VALUE_MAX).refine((v) => BG_SIZE.test(v) || ['cover', 'contain'].includes(v), 'cover, contain, or one or two of auto, a length or a percentage').optional(),
+            position: z.string().trim().max(BG_VALUE_MAX).refine((v) => BG_POSITION.test(v), 'One or two of a side, a length or a percentage').optional(),
           })
           .optional(),
         span: z.number().int().min(1).max(12).optional(),

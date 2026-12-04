@@ -826,7 +826,8 @@ Each of these is off until set; left empty, a page is drawn as before.
   −L ÷ (W − 100) × 100 %.
 - **A section background, written:** *Image size, written* and *Image place,
   written* take one or two values each (`1200px auto`, `-240px 20px`), and on
-  phones. *Gradient stops, written* takes colours at places; *With a picture*
+  phones. Since 3.42.1 each value may also be `calc()`, `min()`, `max()` or
+  `clamp()` of lengths (see below). *Gradient stops, written* takes colours at places; *With a picture*
   lays the gradient under or over the picture, filling the section; phones
   can have stops of their own in the same direction.
 - **Appearance → Typography → Text inside blocks:** the bands' and panels'
@@ -882,3 +883,24 @@ Each of these is off until set; left empty, a page is drawn as before.
   width set for the row is the resting width.
 - The viewer, the magnifier (and its corner offsets) and the cards' corners
   follow the widened picture.
+
+## Background sizes and places worked out (3.42.1)
+
+A section's *Image size, written* and *Image place, written* (and their phone
+fields), and an overlay card's underlay size and place, take for each of
+their one or two values either what they took before — `auto` or a side
+keyword, a length, a percentage — or the length grammar used across the
+Design tab: `calc()` adding and subtracting lengths, and `min()`, `max()` or
+`clamp()` of two or three lengths or such `calc()`s. Every number but 0 needs
+a unit, and each worked-out value is at most 40 characters; anything nested
+deeper (`calc(max(…))`) is refused.
+
+- `max(600px, calc(100% + 120px)) auto` — a picture that is never narrower
+  than 600px and otherwise as wide as the section plus 120px, for a picture
+  pulled 120px to the left that must still reach the right edge.
+- `calc(100% - 24px) 0` — placed 24px in from the right.
+
+A value that does not fit is refused on save, and checked again before it is
+written into the page, so nothing unchecked reaches the stylesheet. Values
+written before 3.42.1 are drawn exactly as before.
+

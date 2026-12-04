@@ -2,6 +2,7 @@ import { z } from 'zod';
 import { FONT_STACKS, SECTION_REVEALS, isColor, isLength, normaliseLength } from './theme';
 import { cornerShapeSchema } from './shape';
 import { FOCUS } from './pictureZoom';
+import { UNIT_LENGTH_PATTERN } from './lengthGrammar';
 
 /* ═══════════════════════════════════════════════════════════════════════════
    Per-section style
@@ -103,15 +104,54 @@ export const GLITCH_EFFECTS = ['noise', 'psycho', 'split'] as const;
 export const GRADIENT_ANGLES = ['0', '45', '90', '135', '180', '225', '270', '315'] as const;
 /* 3.37 — a picture's size and place as written lengths, and a gradient's own stops. */
 const BG_TOKEN = '(?:-?(?:\\d+|\\d*\\.\\d+)(?:px|%|rem|em|vw|vh|svh)|0)';
-/** One or two of auto, a length or a percentage: `1200px auto`, `150% auto`. */
-export const BG_SIZE = new RegExp(`^(?:auto|${BG_TOKEN})(?:\\s+(?:auto|${BG_TOKEN}))?$`);
-/** One or two of a side keyword, a length or a percentage, negatives allowed: `-240px 20px`, `left 40%`. */
-export const BG_POSITION = new RegExp(`^(?:left|right|center|top|bottom|${BG_TOKEN})(?:\\s+(?:left|right|center|top|bottom|${BG_TOKEN}))?$`);
+const BG_PLAIN = new RegExp(`^${BG_TOKEN}$`);
+/** 3.42.1 — the longest calc()/min()/max()/clamp() one part of a picture's size or place may be. */
+export const BG_FUNCTION_MAX = 40;
+
+/**
+ * 3.42.1 — a size or place split into its parts at the spaces outside
+ * brackets, so `max(600px, calc(100% + 120px)) auto` is two parts. Null for
+ * unbalanced brackets or anything but one or two parts.
+ */
+function bgParts(value: string): string[] | null {
+  const parts: string[] = [];
+  let depth = 0;
+  let start = -1;
+  for (let i = 0; i < value.length; i++) {
+    const ch = value[i];
+    if (ch === '(') depth++;
+    else if (ch === ')' && --depth < 0) return null;
+    if (depth === 0 && /\s/.test(ch)) {
+      if (start >= 0) parts.push(value.slice(start, i));
+      start = -1;
+    } else if (start < 0) start = i;
+  }
+  if (depth !== 0) return null;
+  if (start >= 0) parts.push(value.slice(start));
+  return parts.length === 1 || parts.length === 2 ? parts : null;
+}
+
+/** One length part: a plain token as before, or (3.42.1) the length grammar with a unit on every number but 0, up to BG_FUNCTION_MAX characters. */
+const bgLength = (part: string) => BG_PLAIN.test(part) || (part.length <= BG_FUNCTION_MAX && UNIT_LENGTH_PATTERN.test(part));
+
+/** A checker with a regular expression's `test`, so the editor's pattern fields and every schema read it the same way. */
+const bgGrammar = (keywords: readonly string[]) => ({
+  test: (value: string) => {
+    const parts = bgParts(value.trim());
+    return !!parts && parts.every((part) => keywords.includes(part) || bgLength(part));
+  },
+});
+/** One or two of auto, a length or a percentage: `1200px auto`, `150% auto`, `max(600px, calc(100% + 120px)) auto`. */
+export const BG_SIZE = bgGrammar(['auto']);
+/** One or two of a side keyword, a length or a percentage, negatives allowed: `-240px 20px`, `left 40%`, `calc(100% - 24px) 0`. */
+export const BG_POSITION = bgGrammar(['left', 'right', 'center', 'top', 'bottom']);
+/** Two parts at their longest, with room for the space between. */
+export const BG_VALUE_MAX = 2 * BG_FUNCTION_MAX + 10;
 const STOP_COLOUR = '(?:#[0-9a-f]{3,8}|rgba?\\(\\s*[0-9.]+\\s*,\\s*[0-9.]+\\s*,\\s*[0-9.]+\\s*(?:,\\s*[0-9.]+\\s*)?\\)|transparent)';
 /** Two to six colours, each at a place: `#445566 25%, #8899aa 75%`. */
 export const GRADIENT_STOPS = new RegExp(`^${STOP_COLOUR}\\s+\\d{1,3}(?:\\.\\d{1,4})?%(?:\\s*,\\s*${STOP_COLOUR}\\s+\\d{1,3}(?:\\.\\d{1,4})?%){1,5}$`, 'i');
-const bgSize = z.string().trim().max(60).refine((v) => BG_SIZE.test(v), 'One or two of auto, a length or a percentage');
-const bgPosition = z.string().trim().max(60).refine((v) => BG_POSITION.test(v), 'One or two of a side, a length or a percentage');
+const bgSize = z.string().trim().max(BG_VALUE_MAX).refine((v) => BG_SIZE.test(v), 'One or two of auto, a length or a percentage');
+const bgPosition = z.string().trim().max(BG_VALUE_MAX).refine((v) => BG_POSITION.test(v), 'One or two of a side, a length or a percentage');
 const gradientSchema = z.object({
   from: color.optional(),
   to: color.optional(),

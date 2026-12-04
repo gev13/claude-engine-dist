@@ -6,6 +6,7 @@ import { MoreIcon } from '@/components/ui/More';
 import { MessageText } from '@/components/site/MessageText';
 import type { blockSchemas } from '@/lib/blocks';
 import { isColor, isLength } from '@/lib/theme';
+import { BG_POSITION, BG_SIZE } from '@/lib/blockStyle';
 import { cn } from '@/lib/utils';
 import { itemClass } from '@/lib/itemStyle';
 import { cardMotion } from '@/lib/cardMotion';
@@ -204,8 +205,9 @@ function cardLayers(c: { imageOverlay?: { stops: string; angle?: number }; image
     if (u.color && isColor(u.color)) style['--he-ocard-uc'] = u.color;
     if (u.imageUrl && MEDIA.test(u.imageUrl)) style['--he-ocard-ui'] = `url("${u.imageUrl}")`;
     if (u.imageUrlMobile && MEDIA.test(u.imageUrlMobile)) style['--he-ocard-ui-m'] = `url("${u.imageUrlMobile}")`;
-    if (u.size && /^(cover|contain|[a-z0-9.%\s-]+)$/i.test(u.size) && !/[;:{}]/.test(u.size)) style['--he-ocard-us'] = u.size;
-    if (u.position && /^[a-z0-9.%\s-]+$/i.test(u.position)) style['--he-ocard-up'] = u.position;
+    // 3.42.1 — the section background's grammar, so a calc()/min()/max() the field accepts is drawn too.
+    if (u.size && (u.size === 'cover' || u.size === 'contain' || BG_SIZE.test(u.size))) style['--he-ocard-us'] = u.size;
+    if (u.position && BG_POSITION.test(u.position)) style['--he-ocard-up'] = u.position;
   }
   return { className, style };
 }

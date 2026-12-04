@@ -1,6 +1,14 @@
 {
-  "latest": "3.42.0",
+  "latest": "3.42.1",
   "releases": [
+    {
+      "version": "3.42.1",
+      "date": "2026-12-04",
+      "summary": "Background sizes and places (Image size/place written, wide and phones; card underlays) take calc(), min(), max() and clamp() of lengths per value, e.g. max(600px, calc(100% + 120px)) auto; each such value up to 40 characters, checked on save and again before the CSS. Existing values unchanged.",
+      "requiresMigration": false,
+      "minNode": "22.12.0",
+      "url": "https://github.com/gev13/claude-engine-dist/blob/main/CHANGELOG.md"
+    },
     {
       "version": "3.42.0",
       "date": "2026-12-04",

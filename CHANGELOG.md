@@ -10,6 +10,27 @@ improvements.
 
 ---
 
+## 3.42.1 — 2026-12-04
+
+**Background sizes and places can be worked out.**
+
+Changed (values written before are drawn exactly as before):
+
+- **Design → Background → Image size / Image place, written** (and their
+  phone fields), and an overlay card's **underlay size and place**: each of
+  the one or two values may now be `calc()` (lengths joined by + and −),
+  `min()`, `max()` or `clamp()` of lengths, besides `auto`, a side, a length
+  or a percentage — for example `max(600px, calc(100% + 120px)) auto`, a
+  picture never narrower than 600px that otherwise grows with its section.
+  Every number but 0 needs a unit; each worked-out value is at most 40
+  characters and nothing may nest deeper than a `calc()` inside the others.
+  The field takes up to 90 characters.
+- The same check runs again where the CSS is written (including a gradient
+  laid under or over the picture), so a value that never passed it is left
+  out of the page.
+
+---
+
 ## 3.42.0 — 2026-12-04
 
 **Gallery pictures that widen under the pointer.**
