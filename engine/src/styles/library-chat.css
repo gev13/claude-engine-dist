@@ -234,6 +234,123 @@
     cursor: pointer;
   }
 
+  /* ── 3.41 — the guided conversation ─────────────────────────────────── */
+  .he-chat__view.is-guide { gap: 14px; }
+  .he-chat__log { display: flex; flex-direction: column; gap: 10px; }
+  .he-chat__exchange { display: flex; flex-direction: column; gap: 10px; }
+  .he-chat__msg {
+    max-width: 88%;
+    margin: 0;
+    padding: 10px 14px;
+    border-radius: 16px 16px 16px 4px;
+    background: rgb(127 127 127 / 0.14);
+    color: inherit;
+    font-size: 14px;
+    line-height: 1.5;
+    white-space: pre-line;
+    overflow-wrap: anywhere;
+  }
+  .he-chat__msg.is-me {
+    align-self: flex-end;
+    border-radius: 16px 16px 4px 16px;
+    background: var(--he-chat-a);
+    color: var(--he-chat-oa);
+  }
+  /* A service, or a list of questions: the width of the panel, a card rather than a bubble. */
+  .he-chat__msg.is-card { display: flex; flex-direction: column; gap: 6px; max-width: none; padding: 14px; white-space: normal; }
+  .he-chat__card-title { margin: 0; font-size: 15px; line-height: 1.35; font-weight: 600; }
+  .he-chat__card-text { margin: 0; color: var(--color-ash); font-size: 14px; line-height: 1.5; }
+  .he-chat__card-faq { display: flex; flex-direction: column; margin-top: 8px; }
+  .he-chat__card-faq > .he-chat__heading { margin-bottom: 2px; }
+  .he-chat__msg.is-card .he-chat__section { gap: 8px; }
+  .he-chat__msg.is-card .he-chat__qa:last-child { border-bottom: 0; }
+  .he-chat__msg.is-card .he-chat__heading:empty { display: none; }
+
+  /* The buttons for what comes next: pinned to the panel's foot, so a long service card never pushes them out of reach. */
+  .he-chat__choices {
+    position: sticky;
+    bottom: calc(-20px - env(safe-area-inset-bottom, 0px));
+    z-index: 1;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin: 0 -16px calc(-20px - env(safe-area-inset-bottom, 0px));
+    padding: 12px 16px calc(14px + env(safe-area-inset-bottom, 0px));
+    border-top: 1px solid var(--color-hairline);
+    background: var(--he-chat-b);
+  }
+  .he-chat__choice {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    min-height: 38px;
+    padding: 7px 14px;
+    border: 1px solid var(--he-chat-a);
+    border-radius: 999px;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    font-size: 14px;
+    line-height: 1.3;
+    text-align: left;
+    cursor: pointer;
+    transition: background-color calc(140ms * var(--he-motion, 1)), color calc(140ms * var(--he-motion, 1));
+  }
+  .he-chat__choice:hover { background: var(--he-chat-a); color: var(--he-chat-oa); }
+  .he-chat__choice.is-back { border-color: var(--color-hairline); color: var(--color-smoke); }
+  .he-chat__choice.is-back:hover { background: rgb(127 127 127 / 0.14); color: inherit; }
+  .he-chat__choice.is-small { min-height: 32px; padding: 4px 12px; font-size: 13px; }
+  .he-chat__choice:focus-visible,
+  .he-chat__send:focus-visible { outline: 2px solid var(--he-chat-a); outline-offset: 2px; }
+
+  /* The typing box: pinned to the panel's foot, as the message button is. */
+  .he-chat__composer {
+    position: sticky;
+    bottom: calc(-20px - env(safe-area-inset-bottom, 0px));
+    z-index: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin: 0 -16px calc(-20px - env(safe-area-inset-bottom, 0px));
+    padding: 12px 16px calc(14px + env(safe-area-inset-bottom, 0px));
+    border-top: 1px solid var(--color-hairline);
+    background: var(--he-chat-b);
+  }
+  .he-chat__compose-row { display: flex; align-items: flex-end; gap: 8px; }
+  .he-chat__input {
+    flex: 1;
+    min-width: 0;
+    min-height: 44px;
+    padding: 10px 12px;
+    border: 1px solid var(--color-hairline);
+    border-radius: 12px;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    /* 16px: smaller makes iPhone Safari zoom the page on focus. */
+    font-size: 16px;
+    line-height: 1.4;
+    resize: none;
+  }
+  .he-chat__input:focus-visible { outline: 2px solid var(--he-chat-a); outline-offset: 1px; }
+  .he-chat__send {
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    padding: 0;
+    border: 0;
+    border-radius: 12px;
+    background: var(--he-chat-a);
+    color: var(--he-chat-oa);
+    cursor: pointer;
+  }
+  .he-chat__send:disabled { opacity: 0.6; cursor: progress; }
+  .he-chat__problem { margin: 0; color: var(--color-flare-soft, var(--he-chat-a)); font-size: 13px; }
+  .he-chat__consent { display: flex; align-items: flex-start; gap: 8px; color: var(--color-ash); font-size: 13px; line-height: 1.45; }
+  .he-chat__consent input { margin-top: 2px; accent-color: var(--he-chat-a); }
+
   /* The form sits in a narrow panel: no card, no band, no wide padding. */
   .he-chat__form section { padding: 0; background: none; border: 0; }
   .he-chat__form .shell { width: 100%; max-width: none; padding-inline: 0; }

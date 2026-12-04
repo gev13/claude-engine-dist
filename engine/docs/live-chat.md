@@ -23,9 +23,41 @@ Once the site has it, the widget is still off until you switch it on on its own 
 | **Questions and answers** | Question, answer (line breaks are kept), group, and an optional link. Questions with the same group are shown together, and groups appear in the order they first appear in the list. |
 | **Send us a message** | Ordinary blocks, normally one form block. *Add a message form* starts one with name, email and message. To reuse a form the site already has, add it as a saved block instead. |
 
-Up to 40 services and 150 questions. In the panel each question is a native disclosure (`<details>`), so the list stays short until a visitor opens one.
+| **How it works** (3.41) | *A help panel* (everything at once, as above) or *a guided conversation* — see below. |
+| **Topics** (guided only) | What the conversation offers first, such as "Studio services". Each service and each question then gets a topic or service to belong to. |
+
+Up to 12 topics, 40 services and 150 questions. In the panel each question is a native disclosure (`<details>`), so the list stays short until a visitor opens one.
 
 **Links that open it.** A link to `#chat` anywhere on the site opens the panel. A link to `#chat-message` opens it straight on the form, so a button like "Ask us" in a page or a menu can lead to it.
+
+## The guided conversation (3.41)
+
+Instead of showing everything at once, the panel can walk the visitor through a short conversation:
+
+1. **The greeting** (the *Greeting* box), then **"What’s your name?"** and **"What’s your email?"** — typed at the foot of the panel. A badly typed email is caught before moving on.
+2. **"What would you like to know about?"** — a button for each topic that has something in it, a button for any service that has no topic, and **Another question**.
+3. **A topic** lists its services as buttons, with **Something else**, **Not sure? Ask a question** and **Back**.
+4. **A service** shows its text, a link to its page, and the questions given to that service, with **Request a quote** and **Back**.
+5. **Request a quote**, **Something else** and **Ask your own question** each ask the visitor to write a message, which is sent through the message form below.
+6. A thank-you line, with **Back to the topics** and **Start over**.
+
+Where the questions show: in each question's *Shown with* box, choose a service (it shows on that service's card), a topic (*Not sure?* in that topic shows it; a topic with none of its own shows its services' questions), or *General* (*Another question* shows it). When no question is tied to anything, *Another question* shows them all.
+
+**What is sent, and when.** Nothing leaves the visitor's browser until they send their message. The name, email and the choices so far are kept for the browser tab (`sessionStorage`), so following a service's link to its page and opening the chat there carries on where it was. Closing the tab forgets them.
+
+**The message form.** The conversation fills the form's name (the question with id `name`, or else its first short-text question), its email (the first email question) and its message (the first long-text question), and shows a consent tick box if the form has one. Bot protection, emails, the reply to the sender, hidden fields and webhooks work as they do for any form. If the form *requires* something else (a company, a choice, a file), the conversation ends on the form itself instead of a message box, so nothing required is skipped. Without a message form at all, the conversation still guides, but asks for no name and offers no way to write.
+
+**The route on the submission.** A message from the conversation carries three more values beside the form's hidden fields, shown with them in Form submissions, in the email and in the webhook's `data.hidden`:
+
+| Name | Value |
+|---|---|
+| `chatIntent` | `quote` (Request a quote), `question` (Not sure / Another question / Ask your own question) or `other` (Something else) |
+| `chatTopic` | the topic's name in the site's main language, when there was one |
+| `chatService` | the service's name in the site's main language, when there was one |
+
+They are added only to the live chat's own form, only for topics and services the widget has, and never over a hidden field the form defines with the same name.
+
+All of the conversation's lines can be changed under **Words → The guided conversation** (`{name}`, `{email}` and `{topic}` are filled in) and translated in Site translations, with the topics.
 
 ## Other languages
 
@@ -86,13 +118,13 @@ X-Engine-Signature: sha256=9f2c…    (only when a secret is set)
       { "id": "email", "label": "Email", "value": "ada@example.com" },
       { "id": "message", "label": "Message", "value": "Do you also…" }
     ],
-    "hidden": { "channel": "live-chat", "pageUrl": "https://example.com/services/branding" }
+    "hidden": { "channel": "live-chat", "pageUrl": "https://example.com/services/branding", "chatIntent": "quote", "chatTopic": "Studio services", "chatService": "Branding" }
   }
 }
 ```
 
 - `answers` are in the form's order. A checkbox question's `value` is a list. A file question gives `file: { name, url }`, where the `url` needs an administrator's sign-in.
-- `hidden` holds the form's hidden fields; it is empty when the form has none.
+- `hidden` holds the form's hidden fields; it is empty when the form has none. A message from the guided conversation adds `chatIntent`, `chatTopic` and `chatService` (above).
 - **Verify** with HMAC-SHA256 of `<X-Engine-Timestamp>.<raw request body>`, keyed with the secret and written as `sha256=<hex>`. Compare in constant time against `X-Engine-Signature`. Refuse a timestamp more than five minutes old.
 - **Answer** with any 2xx status within ten seconds. Anything else, or no answer, is retried after ten seconds and again after a minute. Each delivery is shown in the webhook's log, where it can be resent.
 - **Store by `X-Engine-Delivery`** (the body's `id`) so that a retry or a resend is not stored twice. `data.submissionId` names the message itself.

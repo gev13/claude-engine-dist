@@ -2,13 +2,15 @@
 
 import { usePathname } from 'next/navigation';
 import { useCallback, useEffect, useRef, useState } from 'react';
-import SiteLink from '@/components/ui/SiteLink';
 // Types only from lib/chat.ts: the module itself pulls in the theme's grammar, which the browser does not need.
-import type { ChatPanelData, ChatPanelLink, ChatShellSettings } from '@/lib/chat';
-import { linkAttrs } from '@/lib/navigation';
+import type { ChatPanelData, ChatShellSettings } from '@/lib/chat';
 import { popupOnPage } from '@/lib/popups';
 import { cn } from '@/lib/utils';
+import { ChatGuide, type GuideProps } from './ChatGuide';
+import { ChatHome, type Content } from './ChatParts';
 import { Icon } from './icons';
+
+export { ChatHome, SEARCH_FROM, foldText, searchQuestions } from './ChatParts';
 
 type Words = {
   open: string;
@@ -87,151 +89,11 @@ function useCookieClearance(root: React.RefObject<HTMLDivElement | null>, active
   }, [root, active]);
 }
 
-type Content = { state: 'idle' } | { state: 'loading' } | { state: 'failed' } | { state: 'ready'; data: ChatPanelData };
-
 /** The page's path in the main language's terms, so "/pricing" also matches "/hy/pricing". */
 export function pathInMainLanguage(path: string, prefix: string): string {
   if (!prefix) return path;
   if (path === prefix) return '/';
   return path.startsWith(`${prefix}/`) ? path.slice(prefix.length) : path;
-}
-
-function ItemLink({ link }: { link: ChatPanelLink }) {
-  if (!link) return null;
-  const inner = (
-    <>
-      <span>{link.label}</span>
-      <Icon.ArrowRight size={14} />
-    </>
-  );
-  // A site path goes through SiteLink (language and trailing slash); anything else is a plain link.
-  return link.href.startsWith('/') && !link.href.startsWith('//') ? (
-    <SiteLink href={link.href} className="he-chat__link">
-      {inner}
-    </SiteLink>
-  ) : (
-    <a {...linkAttrs({ href: link.href })} className="he-chat__link">
-      {inner}
-    </a>
-  );
-}
-
-type Question = ChatPanelData['groups'][number]['items'][number];
-
-/** A search box appears once there are this many questions to look through. */
-export const SEARCH_FROM = 8;
-
-/** Lower case, accents and curly quotes folded, so "cafe" finds "Café" and "don't" finds "don’t". */
-export function foldText(text: string): string {
-  return text.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[‘’]/g, "'").toLowerCase();
-}
-
-/**
- * Questions whose question or answer has a word starting with each word
- * typed, in the panel's order — "nda" finds "NDA", not "standards".
- */
-export function searchQuestions(groups: ChatPanelData['groups'], query: string): Question[] {
-  const words = foldText(query).split(/\s+/).filter(Boolean);
-  if (words.length === 0) return [];
-  const starts = words.map((word) => new RegExp(`(?:^|[^\\p{L}\\p{N}])${word.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}`, 'u'));
-  return groups.flatMap((g) => g.items).filter((item) => {
-    const hay = foldText(`${item.question} ${item.answer}`);
-    return starts.every((start) => start.test(hay));
-  });
-}
-
-function QuestionItem({ item }: { item: Question }) {
-  return (
-    <details className="he-chat__qa">
-      <summary>
-        <span>{item.question}</span>
-        <Icon.Chevron size={16} />
-      </summary>
-      <div className="he-chat__answer">
-        {item.answer && <p>{item.answer}</p>}
-        <ItemLink link={item.link} />
-      </div>
-    </details>
-  );
-}
-
-/** The services and the questions, once they have arrived. */
-export function ChatHome({ data, words }: { data: ChatPanelData; words: Pick<Words, 'search' | 'noMatch'> }) {
-  const [query, setQuery] = useState('');
-  const total = data.groups.reduce((n, g) => n + g.items.length, 0);
-  const searching = query.trim().length > 0;
-  const found = searching ? searchQuestions(data.groups, query) : [];
-  // One group is a list; several are each a section that opens, so the panel starts as a short list of topics.
-  const folded = data.groups.length > 1;
-  return (
-    <>
-      {data.services.length > 0 && (
-        <section className="he-chat__section" aria-labelledby="he-chat-services">
-          <h3 id="he-chat-services" className="he-chat__heading">
-            {data.servicesHeading}
-          </h3>
-          <ul className="he-chat__services">
-            {data.services.map((service) => (
-              <li key={service.id} className="he-chat__service">
-                <p className="he-chat__service-title">{service.title}</p>
-                {service.text && <p className="he-chat__service-text">{service.text}</p>}
-                <ItemLink link={service.link} />
-              </li>
-            ))}
-          </ul>
-        </section>
-      )}
-      {data.groups.length > 0 && (
-        <section className="he-chat__section" aria-labelledby="he-chat-faq">
-          <h3 id="he-chat-faq" className="he-chat__heading">
-            {data.faqHeading}
-          </h3>
-          {total >= SEARCH_FROM && (
-            <input
-              type="search"
-              className="he-chat__search"
-              placeholder={words.search}
-              aria-label={words.search}
-              value={query}
-              onChange={(e) => setQuery(e.target.value)}
-            />
-          )}
-          {searching ? (
-            <div className="he-chat__group">
-              {found.map((item) => (
-                <QuestionItem key={item.id} item={item} />
-              ))}
-              <p className="he-chat__found" role="status">
-                {found.length === 0 ? words.noMatch : ''}
-              </p>
-            </div>
-          ) : (
-            data.groups.map(({ group, items }) =>
-              folded && group ? (
-                <details key={group} className="he-chat__group is-folded">
-                  <summary className="he-chat__group-title">
-                    <span>{group}</span>
-                    <span className="he-chat__count">{items.length}</span>
-                    <Icon.Chevron size={16} />
-                  </summary>
-                  {items.map((item) => (
-                    <QuestionItem key={item.id} item={item} />
-                  ))}
-                </details>
-              ) : (
-                <div key={group || '-'} className="he-chat__group">
-                  {group && <p className="he-chat__group-title">{group}</p>}
-                  {items.map((item) => (
-                    <QuestionItem key={item.id} item={item} />
-                  ))}
-                </div>
-              ),
-            )
-          )}
-        </section>
-      )}
-    </>
-  );
 }
 
 /**
@@ -257,6 +119,7 @@ export function ChatShell({
   words,
   greeting,
   message,
+  guide = null,
 }: {
   settings: ChatShellSettings;
   localePrefix: string;
@@ -269,6 +132,8 @@ export function ChatShell({
   words: Words;
   greeting: string | null;
   message: React.ReactNode | null;
+  /** 3.41 — the guided conversation, in place of the help panel's list. */
+  guide?: GuideProps | null;
 }) {
   const path = usePathname() ?? '/';
   const [open, setOpen] = useState(false);
@@ -303,13 +168,14 @@ export function ChatShell({
   const show = useCallback(
     (asked: 'home' | 'message') => {
       // With nothing but the form, the form is the panel.
-      const which = asked === 'home' && !contentUrl && message ? 'message' : asked;
+      // The guided conversation has one view, which ends on the message itself.
+      const which = guide ? 'home' : asked === 'home' && !contentUrl && message ? 'message' : asked;
       focusOnOpen.current = which === 'message' ? 'message' : 'title';
       setView(which);
       setOpen(true);
       if (which === 'home' && !loading.current) void load();
     },
-    [load, contentUrl, message],
+    [load, contentUrl, message, guide],
   );
 
   const close = useCallback((returnFocus: boolean) => {
@@ -395,32 +261,36 @@ export function ChatShell({
         </div>
 
         <div className="he-chat__body">
-          <div className="he-chat__view is-home" hidden={view !== 'home'} aria-busy={content.state === 'loading' || undefined}>
-            {content.state === 'ready' && <ChatHome data={content.data} words={words} />}
-            {(content.state === 'loading' || (content.state === 'idle' && contentUrl)) && (
-              <p className="he-chat__status" role="status">
-                {words.loading}
-              </p>
-            )}
-            {content.state === 'failed' && (
-              <div className="he-chat__status" role="alert">
-                <p>{words.failed}</p>
-                <button type="button" className="he-chat__retry" onClick={() => void load()}>
-                  {words.retry}
-                </button>
-              </div>
-            )}
-            {message && (
-              <div className="he-chat__prompt">
-                {contentUrl && <p>{words.messagePrompt}</p>}
-                <button type="button" className="he-chat__cta" onClick={() => show('message')}>
-                  <Icon.Mail size={18} />
-                  <span>{words.messageButton}</span>
-                </button>
-              </div>
-            )}
-          </div>
-          {message && (
+          {guide ? (
+            <ChatGuide guide={guide} content={content} contentUrl={contentUrl} onRetry={() => void load()} words={words} message={message} open={open} />
+          ) : (
+            <div className="he-chat__view is-home" hidden={view !== 'home'} aria-busy={content.state === 'loading' || undefined}>
+              {content.state === 'ready' && <ChatHome data={content.data} words={words} />}
+              {(content.state === 'loading' || (content.state === 'idle' && contentUrl)) && (
+                <p className="he-chat__status" role="status">
+                  {words.loading}
+                </p>
+              )}
+              {content.state === 'failed' && (
+                <div className="he-chat__status" role="alert">
+                  <p>{words.failed}</p>
+                  <button type="button" className="he-chat__retry" onClick={() => void load()}>
+                    {words.retry}
+                  </button>
+                </div>
+              )}
+              {message && (
+                <div className="he-chat__prompt">
+                  {contentUrl && <p>{words.messagePrompt}</p>}
+                  <button type="button" className="he-chat__cta" onClick={() => show('message')}>
+                    <Icon.Mail size={18} />
+                    <span>{words.messageButton}</span>
+                  </button>
+                </div>
+              )}
+            </div>
+          )}
+          {message && !guide && (
             <div className="he-chat__view is-message" hidden={view !== 'message'}>
               <h3 className="he-chat__heading" tabIndex={-1}>
                 {words.messageTitle}

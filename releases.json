@@ -1,6 +1,14 @@
 {
-  "latest": "3.40.1",
+  "latest": "3.41.0",
   "releases": [
+    {
+      "version": "3.41.0",
+      "date": "2026-12-04",
+      "summary": "New, opt-in: the live chat can be a guided conversation (Live chat → How it works): name and email, then topics, services and a service's page and questions, ending in a quote or a question sent through the chat's form with the topic and service on it. The help panel stays the default; existing sites are unchanged.",
+      "requiresMigration": false,
+      "minNode": "22.12.0",
+      "url": "https://github.com/gev13/claude-engine-dist/blob/main/CHANGELOG.md"
+    },
     {
       "version": "3.40.1",
       "date": "2026-12-03",

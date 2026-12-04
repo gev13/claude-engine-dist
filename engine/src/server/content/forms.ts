@@ -25,6 +25,43 @@ function findIn(blocks: AnyBlock[], id: string): FormProps | null {
   return null;
 }
 
+/** 3.41 — the first form block in a list of blocks, inside rows too, with its id. */
+function firstIn(blocks: AnyBlock[]): { id: string; form: FormProps } | null {
+  for (const block of blocks) {
+    if (block?.type === 'form') {
+      const parsed = blockSchemas.form.safeParse(block.props ?? {});
+      if (parsed.success) return { id: block.id, form: parsed.data };
+    }
+    if (block?.type === 'row') {
+      for (const column of (block.props?.columns ?? []) as { blocks?: AnyBlock[] }[]) {
+        const hit = firstIn(column.blocks ?? []);
+        if (hit) return hit;
+      }
+    }
+  }
+  return null;
+}
+
+/**
+ * 3.41 — the live chat's message form, as the guided conversation fills it:
+ * the first form block among the widget's blocks, a synced saved block opened
+ * up, in the page's language.
+ */
+export async function chatMessageForm(blocks: AnyBlock[], locale: string): Promise<{ id: string; form: FormProps } | null> {
+  return firstIn(await expandSavedBlocks(blocks, locale));
+}
+
+/**
+ * Whether a form id is the live chat's own message form, in the main language —
+ * the only form a guided route may be added to (3.41).
+ */
+export async function isChatForm(id: string): Promise<boolean> {
+  const chat = await getSiteChat();
+  if (!chat.enabled || !chat.showMessage) return false;
+  const found = findIn(await expandSavedBlocks(chat.blocks as unknown as AnyBlock[], localeConfig().defaultLocale), id);
+  return found !== null;
+}
+
 /**
  * The form a submission claims to come from, as it is saved on the site:
  * on the published page or post at `path`, or in a popup. The server checks

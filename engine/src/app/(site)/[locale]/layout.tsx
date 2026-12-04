@@ -21,6 +21,9 @@ import { getServiceCatalogue } from '@/server/content/services';
 import { getSiteSettings } from '@/server/content/siteSettings';
 import { getPopups } from '@/server/content/popups';
 import { getSiteChat } from '@/server/content/chat';
+import { chatMessageForm } from '@/server/content/forms';
+import { guideForm } from '@/lib/chatGuide';
+import type { AnyBlock } from '@/lib/blocks';
 import { getCookieNotice } from '@/server/content/cookies';
 import { getSiteCode } from '@/server/content/code';
 import { safeCss } from '@/lib/customCode';
@@ -173,6 +176,9 @@ export default async function SiteLayout({
   const chrome = resolveChrome(theme.chrome);
   // 3.29 — the footer's wordmark, with its picture's stored size so the crop can be measured.
   const wordmark = await footerWordmark(chrome.footer, theme.brand);
+  /* 3.41 — the guided conversation fills the chat's message form itself, so it is told which questions are the name, the email and the message. */
+  const chatFormFound = chat.enabled && chat.flow === 'guided' && chat.showMessage ? await chatMessageForm(chat.blocks as unknown as AnyBlock[], locale) : null;
+  const chatForm = chatFormFound ? guideForm(chatFormFound.form, chatFormFound.id) : null;
 
   const navLinks = [
     ...navigation.header
@@ -374,7 +380,7 @@ export default async function SiteLayout({
           {/* 3.39 — whole words, for every language or this one. */}
           {(theme.wholeWords === true || theme.localeTypography?.[locale]?.wholeWords === true) && <WholeWords />}
           {/* 3.40 — nothing at all unless switched on and holding something to show. */}
-          <Chat chat={chat} messages={messages} locale={locale} defaultLocale={config.defaultLocale} />
+          <Chat chat={chat} messages={messages} locale={locale} defaultLocale={config.defaultLocale} guideForm={chatForm} />
           <Popups popups={popups} locale={locale} />
           {/* Last, and above the popups: it is the one thing a visitor is being
               asked to answer before carrying on. */}

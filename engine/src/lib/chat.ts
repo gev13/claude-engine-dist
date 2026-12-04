@@ -27,6 +27,17 @@ export const CHAT_POSITIONS = ['bottom-right', 'bottom-left'] as const;
 /** The site's colours, or one of the theme's alternative schemes (`.he-scheme-alt`, `.he-scheme-alt2`). */
 export const CHAT_SCHEMES = ['site', 'alt', 'alt2'] as const;
 export const CHAT_ICONS = ['chat', 'question', 'mail'] as const;
+/**
+ * 3.41 — how the panel works: a help panel (services, questions, a message
+ * button), or a guided conversation that asks the visitor's name and email,
+ * then walks topic → service → that service's page, questions and a quote.
+ */
+export const CHAT_FLOWS = ['panel', 'guided'] as const;
+
+export const CHAT_FLOW_LABELS: Record<(typeof CHAT_FLOWS)[number], string> = {
+  panel: 'A help panel: services, questions and a message button',
+  guided: 'A guided conversation: name and email, then topics → services → details',
+};
 
 export const CHAT_POSITION_LABELS: Record<(typeof CHAT_POSITIONS)[number], string> = {
   'bottom-right': 'Bottom-right corner',
@@ -46,6 +57,8 @@ export const CHAT_ICON_LABELS: Record<(typeof CHAT_ICONS)[number], string> = {
 };
 
 const itemId = z.string().regex(/^[A-Za-z0-9_-]{1,40}$/);
+/** Another item's id, or empty for none. A reference to an item since removed reads as none. */
+const itemRef = z.string().regex(/^(|[A-Za-z0-9_-]{1,40})$/).default('');
 const colour = z
   .string()
   .trim()
@@ -59,8 +72,18 @@ const optionalHref = z
   .refine((v) => v === '' || isSafeHref(v), 'Use a path like /about or a full https:// URL')
   .default('');
 
+/** 3.41 — a topic the guided conversation offers first ("Studio services"), holding services. */
+export const chatTopicSchema = z.object({
+  id: itemId,
+  title: z.string().trim().min(1, 'A topic needs a name').max(80),
+  /** What the conversation says when the topic is chosen; empty is the engine's "Here is what we offer in …". */
+  text: z.string().trim().max(400).default(''),
+});
+
 export const chatServiceSchema = z.object({
   id: itemId,
+  /** 3.41 — the topic it is listed under in the guided conversation. */
+  topic: itemRef,
   title: z.string().trim().min(1, 'A service needs a name').max(120),
   text: z.string().trim().max(600).default(''),
   /** Where "Learn more" goes; empty shows no link. */
@@ -73,6 +96,9 @@ export const chatFaqSchema = z.object({
   id: itemId,
   /** Questions with the same group are shown together under it, in the order the groups first appear. */
   group: z.string().trim().max(80).default(''),
+  /** 3.41 — in the guided conversation, shown with this service (or, without one, this topic); neither is a general question. */
+  topic: itemRef,
+  service: itemRef,
   question: z.string().trim().min(1, 'A question needs its words').max(300),
   answer: z.string().trim().max(4000).default(''),
   href: optionalHref,
@@ -92,6 +118,18 @@ export const chatTextsSchema = z.object({
   messageButton: z.string().trim().max(60).default(''),
   /** The heading over the form. */
   messageTitle: z.string().trim().max(80).default(''),
+  /* ── 3.41 — the guided conversation's own lines; `{name}`, `{topic}` are filled in ── */
+  askName: z.string().trim().max(200).default(''),
+  askEmail: z.string().trim().max(200).default(''),
+  askTopic: z.string().trim().max(200).default(''),
+  otherTopic: z.string().trim().max(60).default(''),
+  otherService: z.string().trim().max(60).default(''),
+  notSure: z.string().trim().max(60).default(''),
+  quote: z.string().trim().max(60).default(''),
+  askQuote: z.string().trim().max(300).default(''),
+  askQuestion: z.string().trim().max(300).default(''),
+  askOther: z.string().trim().max(300).default(''),
+  sent: z.string().trim().max(300).default(''),
 });
 
 const chatBlock = z.object({ id: z.string(), type: z.string(), props: z.record(z.string(), z.unknown()), style: z.unknown().optional() }).passthrough();
@@ -120,6 +158,12 @@ export const chatSchema = z.object({
   showLabel: z.boolean().default(false),
   texts: chatTextsSchema.prefault({}),
   /* ── Content ────────────────────────────────────────────────────────── */
+  flow: z.enum(CHAT_FLOWS).default('panel'),
+  topics: z
+    .array(chatTopicSchema)
+    .max(12)
+    .default([])
+    .refine((list) => new Set(list.map((t) => t.id)).size === list.length, 'Two topics share an id'),
   showServices: z.boolean().default(true),
   showFaq: z.boolean().default(true),
   showMessage: z.boolean().default(true),
@@ -139,6 +183,7 @@ export const chatSchema = z.object({
 
 export type Chat = z.infer<typeof chatSchema>;
 export type ChatService = z.infer<typeof chatServiceSchema>;
+export type ChatTopic = z.infer<typeof chatTopicSchema>;
 export type ChatFaq = z.infer<typeof chatFaqSchema>;
 export type ChatTexts = z.infer<typeof chatTextsSchema>;
 /** What the browser half needs: no content, no words. */
@@ -185,6 +230,7 @@ export function faqGroups(faq: ChatFaq[]): { group: string; items: ChatFaq[] }[]
 
 type Translatable = {
   texts: ChatTexts;
+  topics: Record<string, Pick<ChatTopic, 'title' | 'text'>>;
   services: Record<string, Pick<ChatService, 'title' | 'text' | 'linkLabel'>>;
   faq: Record<string, Pick<ChatFaq, 'group' | 'question' | 'answer' | 'linkLabel'>>;
   blocks: Chat['blocks'];
@@ -193,6 +239,7 @@ type Translatable = {
 function translatable(chat: Chat): Translatable {
   return {
     texts: chat.texts,
+    topics: Object.fromEntries(chat.topics.map((t) => [t.id, { title: t.title, text: t.text }])),
     services: Object.fromEntries(chat.services.map((s) => [s.id, { title: s.title, text: s.text, linkLabel: s.linkLabel }])),
     faq: Object.fromEntries(chat.faq.map((q) => [q.id, { group: q.group, question: q.question, answer: q.answer, linkLabel: q.linkLabel }])),
     blocks: chat.blocks,
@@ -227,6 +274,7 @@ export function translateChat(chat: Chat, translation: unknown): Chat {
   return {
     ...chat,
     texts: { ...chat.texts, ...words.texts },
+    topics: chat.topics.map((t) => ({ ...t, ...words.topics[t.id] })),
     services: chat.services.map((s) => ({ ...s, ...words.services[s.id] })),
     faq: chat.faq.map((q) => ({ ...q, ...words.faq[q.id] })),
     blocks: words.blocks,
@@ -255,6 +303,17 @@ const TEXT_LABELS: Record<keyof ChatTexts, string> = {
   messagePrompt: 'Line above the message button',
   messageButton: 'Message button',
   messageTitle: 'Heading over the form',
+  askName: 'Conversation · asking the name',
+  askEmail: 'Conversation · asking the email',
+  askTopic: 'Conversation · asking the topic',
+  otherTopic: 'Conversation · another question',
+  otherService: 'Conversation · something else',
+  notSure: 'Conversation · not sure',
+  quote: 'Conversation · request a quote',
+  askQuote: 'Conversation · asking about the project',
+  askQuestion: 'Conversation · asking the question',
+  askOther: 'Conversation · asking what they need',
+  sent: 'Conversation · thanks',
 };
 const ITEM_LABELS: Record<string, string> = {
   title: 'Service',
@@ -269,6 +328,7 @@ const ITEM_LABELS: Record<string, string> = {
 export function chatLabel(path: string): string {
   const [section, id, field] = path.split('.');
   if (section === 'texts') return TEXT_LABELS[id as keyof ChatTexts] ?? id ?? path;
+  if (section === 'topics') return field === 'text' ? 'Topic text' : 'Topic';
   if (section === 'services' || section === 'faq') return ITEM_LABELS[field ?? ''] ?? field ?? path;
   const parts = path.split('.');
   const last = parts.at(-1) ?? path;
@@ -286,25 +346,28 @@ export function chatLabel(path: string): string {
 
 export type ChatPanelLink = { href: string; label: string } | null;
 export type ChatPanelData = {
-  services: { id: string; title: string; text: string; link: ChatPanelLink }[];
+  services: { id: string; title: string; text: string; link: ChatPanelLink; topic: string }[];
   servicesHeading: string;
-  groups: { group: string; items: { id: string; question: string; answer: string; link: ChatPanelLink }[] }[];
+  groups: { group: string; items: { id: string; question: string; answer: string; link: ChatPanelLink; topic: string; service: string }[] }[];
   faqHeading: string;
+  /** 3.41 — the guided conversation's topics; empty for the help panel. */
+  topics: { id: string; title: string; text: string }[];
 };
 
 /** The panel's content for one language; `words` are the engine's own, already in that language. */
 export function chatPanelData(chat: Chat, words: { services: string; faq: string; learnMore: string }): ChatPanelData {
   const link = (href: string, label: string): ChatPanelLink => (href ? { href, label: label || words.learnMore } : null);
   return {
-    services: chat.showServices ? chat.services.map((s) => ({ id: s.id, title: s.title, text: s.text, link: link(s.href, s.linkLabel) })) : [],
+    services: chat.showServices ? chat.services.map((s) => ({ id: s.id, title: s.title, text: s.text, link: link(s.href, s.linkLabel), topic: s.topic })) : [],
     servicesHeading: chat.texts.services || words.services,
     groups: chat.showFaq
       ? faqGroups(chat.faq).map(({ group, items }) => ({
           group,
-          items: items.map((q) => ({ id: q.id, question: q.question, answer: q.answer, link: link(q.href, q.linkLabel) })),
+          items: items.map((q) => ({ id: q.id, question: q.question, answer: q.answer, link: link(q.href, q.linkLabel), topic: q.topic, service: q.service })),
         }))
       : [],
     faqHeading: chat.texts.faq || words.faq,
+    topics: chat.flow === 'guided' ? chat.topics.map((t) => ({ id: t.id, title: t.title, text: t.text })) : [],
   };
 }
 

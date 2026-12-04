@@ -4,7 +4,9 @@ import { clientIp, rateLimit } from '@/server/auth/rateLimit';
 import { badRequest, handle, ok } from '@/server/api/respond';
 import { uploadedFile } from '@/server/api/upload';
 import { refuseIfBlocked, refuseRateLimited } from '@/server/security/guard';
-import { findForm } from '@/server/content/forms';
+import { findForm, isChatForm } from '@/server/content/forms';
+import { getSiteChat } from '@/server/content/chat';
+import { CHAT_INTENTS, routeMeta } from '@/lib/chatGuide';
 import { readHiddenValues, validateAnswers } from '@/lib/forms';
 import {
   ATTACHMENT_KINDS,
@@ -37,6 +39,14 @@ const envelope = z.object({
   hidden: z.record(z.string(), z.unknown()).optional(),
   /** The CAPTCHA provider's token, when the form is protected (2.16). */
   captcha: z.string().max(4096).optional(),
+  /** 3.41 — the live chat's guided conversation: why they wrote, and the topic and service they were looking at. */
+  chat: z
+    .object({
+      intent: z.enum(CHAT_INTENTS),
+      topic: z.string().regex(/^[A-Za-z0-9_-]{1,40}$/).optional(),
+      service: z.string().regex(/^[A-Za-z0-9_-]{1,40}$/).optional(),
+    })
+    .optional(),
 });
 
 /**
@@ -149,6 +159,14 @@ export async function POST(request: Request) {
     }
 
     const meta = readHiddenValues(form.hidden, body.hidden);
+    /* 3.41 — the route, by name in the main language, only on the chat's own
+       form and only naming the widget's own topics and services. A hidden
+       field the form defines under the same name keeps its value. */
+    if (body.chat && (await isChatForm(body.formId))) {
+      for (const [key, value] of Object.entries(routeMeta(await getSiteChat(), body.chat))) {
+        if (!(key in meta)) meta[key] = value;
+      }
+    }
 
     const [row] = await db
       .insert(formSubmissions)

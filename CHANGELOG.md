@@ -10,6 +10,38 @@ improvements.
 
 ---
 
+## 3.41.0 — 2026-12-04
+
+**The live chat can walk a visitor through a short conversation.**
+
+New, opt-in (Live chat → How it works → *A guided conversation*; the help
+panel stays the default, so every existing site is unchanged):
+
+- **The conversation.** The greeting, then the visitor's name and email
+  (typed at the foot of the panel, the email checked), then *What would you
+  like to know about?* with a button per topic. A topic lists its services;
+  a service shows its text, a link to its page and its own questions, with
+  *Request a quote*. *Something else*, *Not sure? Ask a question* and
+  *Another question* lead to the right questions or straight to writing.
+  *Back* steps back one choice; after sending, *Back to the topics* or
+  *Start over*.
+- **Topics**, a new list on the Live chat screen; each service gets a topic
+  and each question a service, a topic or neither (*Shown with*).
+- **The message goes through the chat's own form**, with the name and email
+  already given, so bot protection, emails, the reply to the sender, hidden
+  fields and webhooks work as before. The submission also carries
+  `chatIntent` (quote, question, other), `chatTopic` and `chatService`, by
+  name in the main language — in Form submissions, in the email and in the
+  webhook's `data.hidden`. A form that requires more than a name, an email
+  and a message ends the conversation on the form itself.
+- **Nothing is sent until the visitor sends their message.** The
+  conversation is kept for the browser tab, so following a service's link
+  and opening the chat on that page carries on where it was.
+- Every line can be changed on the screen and translated in Site
+  translations, with the topics. See `docs/live-chat.md`.
+
+---
+
 ## 3.40.1 — 2026-12-03
 
 **The live chat's button moves up out of a cookie notice's way.**

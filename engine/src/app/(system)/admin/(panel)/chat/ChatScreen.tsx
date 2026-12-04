@@ -12,6 +12,8 @@ import { useToast } from '@/components/admin/useToast';
 import { api, fetcher } from '@/lib/admin/client';
 import type { AnyBlock } from '@/lib/blocks';
 import {
+  CHAT_FLOWS,
+  CHAT_FLOW_LABELS,
   CHAT_ICONS,
   CHAT_ICON_LABELS,
   CHAT_POSITIONS,
@@ -22,6 +24,7 @@ import {
   type ChatFaq,
   type ChatService,
   type ChatTexts,
+  type ChatTopic,
 } from '@/lib/chat';
 import { MESSAGES } from '@/lib/messages';
 import { errorMessage, useUnsavedWarning } from '../_shared';
@@ -97,6 +100,21 @@ const TEXT_FIELDS: { key: keyof ChatTexts; label: string; fallback: keyof typeof
   { key: 'messagePrompt', label: 'Line above the message button', fallback: 'chat.messagePrompt' },
   { key: 'messageButton', label: 'Message button', fallback: 'chat.messageButton' },
   { key: 'messageTitle', label: 'Heading over the form', fallback: 'chat.messageTitle' },
+];
+
+/** 3.41 — the guided conversation's lines; `{name}` and `{email}` are filled in where the default shows them. */
+const GUIDE_FIELDS: { key: keyof ChatTexts; label: string; fallback: keyof typeof MESSAGES; long?: boolean }[] = [
+  { key: 'askName', label: 'Asking the name', fallback: 'chat.askName' },
+  { key: 'askEmail', label: 'Asking the email', fallback: 'chat.askEmail' },
+  { key: 'askTopic', label: 'Asking the topic', fallback: 'chat.askTopic' },
+  { key: 'otherTopic', label: 'Button: another question', fallback: 'chat.otherTopic' },
+  { key: 'otherService', label: 'Button: something else', fallback: 'chat.otherService' },
+  { key: 'notSure', label: 'Button: not sure', fallback: 'chat.notSure' },
+  { key: 'quote', label: 'Button: request a quote', fallback: 'chat.quote' },
+  { key: 'askQuote', label: 'Asking about the project (quote)', fallback: 'chat.askQuote', long: true },
+  { key: 'askQuestion', label: 'Asking the question', fallback: 'chat.askQuestion', long: true },
+  { key: 'askOther', label: 'Asking what they need (something else)', fallback: 'chat.askOther', long: true },
+  { key: 'sent', label: 'Thanks once it is sent', fallback: 'chat.sent', long: true },
 ];
 
 /** A plain message form, built from the form block like any other: change it, or replace it with a saved one. */
@@ -190,6 +208,8 @@ export function ChatScreen({ canWrite }: { canWrite: boolean }) {
   const update = (patch: Partial<Chat>) => setChat((current) => (current ? { ...current, ...patch } : current));
   const setText = (key: keyof ChatTexts, value: string) => update({ texts: { ...chat.texts, [key]: value } });
   const setService = (i: number, patch: Partial<ChatService>) => update({ services: chat.services.map((s, n) => (n === i ? { ...s, ...patch } : s)) });
+  const setTopic = (i: number, patch: Partial<ChatTopic>) => update({ topics: chat.topics.map((t, n) => (n === i ? { ...t, ...patch } : t)) });
+  const guided = chat.flow === 'guided';
   const setFaq = (i: number, patch: Partial<ChatFaq>) => update({ faq: chat.faq.map((q, n) => (n === i ? { ...q, ...patch } : q)) });
   const groups = [...new Set(chat.faq.map((q) => q.group).filter(Boolean))];
 
@@ -331,7 +351,92 @@ export function ChatScreen({ canWrite }: { canWrite: boolean }) {
               ),
             )}
           </div>
+          {guided && (
+            <>
+              <p className="m-0 mb-4 mt-6 font-mono text-[11px] uppercase tracking-[0.1em] text-smoke">The guided conversation</p>
+              <p className="m-0 mb-4 text-[13px] text-smoke">
+                <code>{'{name}'}</code>, <code>{'{email}'}</code> and <code>{'{topic}'}</code> are filled in where the greyed-out words use them. The greeting above is the conversation’s first line.
+              </p>
+              <div className="grid gap-4 sm:grid-cols-2">
+                {GUIDE_FIELDS.map((field) => (
+                  <Field key={field.key} label={field.label} className={field.long ? 'sm:col-span-2' : undefined}>
+                    {field.long ? (
+                      <Textarea rows={2} maxLength={300} value={chat.texts[field.key]} placeholder={MESSAGES[field.fallback]} onChange={(e) => setText(field.key, e.target.value)} />
+                    ) : (
+                      <Input value={chat.texts[field.key]} maxLength={200} placeholder={MESSAGES[field.fallback]} onChange={(e) => setText(field.key, e.target.value)} />
+                    )}
+                  </Field>
+                ))}
+              </div>
+            </>
+          )}
         </Panel>
+
+        <Panel title="How it works">
+          <div className="flex flex-col gap-3">
+            <Field label="The panel">
+              <Select value={chat.flow} onChange={(e) => update({ flow: e.target.value as Chat['flow'] })}>
+                {CHAT_FLOWS.map((f) => (
+                  <option key={f} value={f}>
+                    {CHAT_FLOW_LABELS[f]}
+                  </option>
+                ))}
+              </Select>
+            </Field>
+            <p className="m-0 text-[13px] text-smoke">
+              {guided
+                ? 'The panel greets the visitor, asks their name and email, then offers your topics. A topic lists its services; a service shows its text, its page and its questions, with “Request a quote”. What they write at the end is sent through the message form below, with the topic and service they chose (chatTopic, chatService and chatIntent on the submission and its webhook). Nothing is sent before that.'
+                : 'Everything at once: the services, the questions in their groups with a search, and a button to the message form.'}
+            </p>
+          </div>
+        </Panel>
+
+        {guided && (
+          <Panel
+            title={`Topics (${chat.topics.length})`}
+            actions={
+              <AdminButton
+                variant="secondary"
+                type="button"
+                disabled={chat.topics.length >= 12}
+                onClick={() => update({ topics: [...chat.topics, { id: nanoid(10), title: 'New topic', text: '' }] })}
+              >
+                Add topic
+              </AdminButton>
+            }
+          >
+            <div className="flex flex-col gap-3">
+              <p className="m-0 text-[13px] text-smoke">
+                What the conversation offers first, such as “Studio services”. Give each service below its topic. A service with no topic is offered beside the topics; a site with no topics simply lists its services.
+              </p>
+              {chat.topics.length === 0 && <p className="m-0 text-[13px] text-smoke">No topics yet.</p>}
+              {chat.topics.map((topic, i) => (
+                <div key={topic.id} className="border-2 border-hairline p-4">
+                  <div className="mb-3 flex items-start justify-between gap-3">
+                    <span className="font-mono text-[11px] uppercase tracking-[0.1em] text-smoke">
+                      Topic {i + 1} · {chat.services.filter((s) => s.topic === topic.id).length} services
+                    </span>
+                    <RowTools
+                      index={i}
+                      count={chat.topics.length}
+                      name={topic.title}
+                      onMove={(to) => update({ topics: move(chat.topics, i, to) })}
+                      onRemove={() => update({ topics: chat.topics.filter((_, n) => n !== i) })}
+                    />
+                  </div>
+                  <div className="grid gap-3 sm:grid-cols-2">
+                    <Field label="Name">
+                      <Input value={topic.title} maxLength={80} onChange={(e) => setTopic(i, { title: e.target.value })} />
+                    </Field>
+                    <Field label="What the conversation says on choosing it" hint="empty: “Here is what we offer in …”">
+                      <Input value={topic.text} maxLength={400} onChange={(e) => setTopic(i, { text: e.target.value })} />
+                    </Field>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </Panel>
+        )}
 
         <Panel
           title={`Services (${chat.services.length})`}
@@ -340,7 +445,7 @@ export function ChatScreen({ canWrite }: { canWrite: boolean }) {
               variant="secondary"
               type="button"
               disabled={chat.services.length >= 40}
-              onClick={() => update({ services: [...chat.services, { id: nanoid(10), title: 'New service', text: '', href: '', linkLabel: '' }] })}
+              onClick={() => update({ services: [...chat.services, { id: nanoid(10), topic: chat.services.at(-1)?.topic ?? '', title: 'New service', text: '', href: '', linkLabel: '' }] })}
             >
               Add service
             </AdminButton>
@@ -376,6 +481,18 @@ export function ChatScreen({ canWrite }: { canWrite: boolean }) {
                   <Field label="Link words">
                     <Input value={service.linkLabel} maxLength={60} placeholder={MESSAGES['chat.learnMore']} onChange={(e) => setService(i, { linkLabel: e.target.value })} />
                   </Field>
+                  {guided && (
+                    <Field label="Topic" hint="in the guided conversation">
+                      <Select value={service.topic} onChange={(e) => setService(i, { topic: e.target.value })}>
+                        <option value="">No topic</option>
+                        {chat.topics.map((t) => (
+                          <option key={t.id} value={t.id}>
+                            {t.title}
+                          </option>
+                        ))}
+                      </Select>
+                    </Field>
+                  )}
                 </div>
               </div>
             ))}
@@ -389,7 +506,14 @@ export function ChatScreen({ canWrite }: { canWrite: boolean }) {
               variant="secondary"
               type="button"
               disabled={chat.faq.length >= 150}
-              onClick={() => update({ faq: [...chat.faq, { id: nanoid(10), group: chat.faq.at(-1)?.group ?? '', question: 'A new question?', answer: '', href: '', linkLabel: '' }] })}
+              onClick={() =>
+                update({
+                  faq: [
+                    ...chat.faq,
+                    { id: nanoid(10), group: chat.faq.at(-1)?.group ?? '', topic: chat.faq.at(-1)?.topic ?? '', service: chat.faq.at(-1)?.service ?? '', question: 'A new question?', answer: '', href: '', linkLabel: '' },
+                  ],
+                })
+              }
             >
               Add question
             </AdminButton>
@@ -437,6 +561,29 @@ export function ChatScreen({ canWrite }: { canWrite: boolean }) {
                     <Field label="Link" hint="optional">
                       <Input value={item.href} maxLength={500} spellCheck={false} onChange={(e) => setFaq(i, { href: e.target.value.trim() })} />
                     </Field>
+                    {guided && (
+                      <Field label="Shown with" hint="in the guided conversation">
+                        <Select
+                          value={item.service ? `s:${item.service}` : item.topic ? `t:${item.topic}` : ''}
+                          onChange={(e) => {
+                            const [kind, id = ''] = e.target.value.split(':');
+                            setFaq(i, kind === 's' ? { service: id, topic: '' } : kind === 't' ? { topic: id, service: '' } : { topic: '', service: '' });
+                          }}
+                        >
+                          <option value="">General (“{chat.texts.otherTopic || MESSAGES['chat.otherTopic']}”)</option>
+                          {chat.topics.map((t) => (
+                            <option key={t.id} value={`t:${t.id}`}>
+                              Topic: {t.title}
+                            </option>
+                          ))}
+                          {chat.services.map((s) => (
+                            <option key={s.id} value={`s:${s.id}`}>
+                              Service: {s.title}
+                            </option>
+                          ))}
+                        </Select>
+                      </Field>
+                    )}
                     {item.href && (
                       <Field label="Link words">
                         <Input value={item.linkLabel} maxLength={60} placeholder={MESSAGES['chat.learnMore']} onChange={(e) => setFaq(i, { linkLabel: e.target.value })} />
