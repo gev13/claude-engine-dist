@@ -1,6 +1,14 @@
 {
-  "latest": "3.42.1",
+  "latest": "3.43.0",
   "releases": [
+    {
+      "version": "3.43.0",
+      "date": "2026-12-07",
+      "summary": "Opt-in: swipeArrows 'aboveRight' puts a sliding row's ‹ › side by side above its top right corner, out of the page flow (row height unchanged). swipeArrowInset (+Tablet/Mobile) is their distance in from the row's right end, new swipeArrowLift (+Tablet/Mobile) the space above the row (unset 10px). Other placements unchanged.",
+      "requiresMigration": false,
+      "minNode": "22.12.0",
+      "url": "https://github.com/gev13/claude-engine-dist/blob/main/CHANGELOG.md"
+    },
     {
       "version": "3.42.1",
       "date": "2026-12-04",

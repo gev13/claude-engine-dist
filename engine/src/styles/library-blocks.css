@@ -50,6 +50,9 @@
   .he-swipe-nav[hidden] { display: none; }
   .he-swipe-nav.is-belowRight { top: calc(var(--he-swipe-bottom, 0px) + 16px); right: var(--he-swipe-right, 20px); }
   .he-swipe-nav.is-sides { top: var(--he-swipe-top, 0px); left: var(--he-swipe-left, 0px); right: var(--he-swipe-right, 0px); height: calc(var(--he-swipe-bottom, 0px) - var(--he-swipe-top, 0px)); align-items: center; justify-content: space-between; padding-inline: 6px; }
+  /* 3.43 — together above the row's top right corner, out of the flow: the
+     row's height and the page around it stay as they were. */
+  .he-swipe-nav.is-aboveRight { bottom: calc(100% - var(--he-swipe-top, 0px) + var(--he-swipe-lift, 10px)); right: calc(var(--he-swipe-right, 0px) + var(--he-swipe-inset, 0px)); }
   .he-swipe-nav__btn { display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 1px solid var(--color-hairline); border-radius: 999px; background: var(--color-surface); color: var(--color-bone); cursor: pointer; pointer-events: auto; transition: opacity calc(200ms * var(--he-motion, 1)), border-color calc(200ms * var(--he-motion, 1)); }
   .he-swipe-nav__btn:hover:not(:disabled) { border-color: var(--color-rule); }
   .he-swipe-nav__btn:disabled { opacity: 0.35; cursor: default; }

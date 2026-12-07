@@ -904,3 +904,22 @@ A value that does not fit is refused on save, and checked again before it is
 written into the page, so nothing unchecked reaches the stylesheet. Values
 written before 3.42.1 are drawn exactly as before.
 
+## Arrows above the row (3.43)
+
+- **Design → Swipe sideways → Arrows → Above the cards, on the right**: the
+  ‹ › pair side by side over the sliding row's top right corner, 10px apart
+  as the pair under the cards is. They are placed out of the page's flow, so
+  the row's height and everything around it stay as they were: they sit in
+  the room the block above already leaves (a heading's bottom padding, say).
+- **Arrows in from the right end** (and on tablets and phones): the pair's
+  distance from the row's right end, measured from where the row really ends
+  — a row that bleeds into the gutter is measured to its bled edge. Empty is
+  0. It is the same field the side buttons use for their inset.
+- **Space under the arrows** (and on tablets and phones): between the
+  buttons' bottom and the row's top; empty is 10px.
+- *No arrows on phones*, *An arrow at its end* (dimmed or out of sight),
+  *Arrows filled*, *Arrows drawn* and *Arrow box* work as for the other
+  placements. The buttons follow the content in the page, so the keyboard
+  reaches them after the cards, as before. In a gallery whose pictures widen
+  (3.42) they stay put, because the row keeps its length and place.
+

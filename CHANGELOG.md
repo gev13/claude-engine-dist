@@ -10,6 +10,24 @@ improvements.
 
 ---
 
+## 3.43.0 — 2026-12-07
+
+**Arrows above a sliding row.**
+
+New (nothing changes until it is chosen):
+
+- **Design → Swipe sideways → Arrows → Above the cards, on the right**
+  (`swipeArrows: 'aboveRight'`): the ‹ › pair side by side over the row's
+  top right corner, out of the page's flow — the row's height and the page
+  around it are unchanged, and the buttons sit in the room the block above
+  leaves.
+- **Arrows in from the right end** (`swipeArrowInset`, and `…Tablet`,
+  `…Mobile`): the pair's distance in from the row's right end; empty is 0.
+- **Space under the arrows** (`swipeArrowLift`, and `…Tablet`, `…Mobile`):
+  between the buttons and the row's top; empty is 10px.
+- No arrows on phones, dimmed or hidden ends, the fill, the look and the box
+  work as for the other placements; the keyboard order is unchanged.
+
 ## 3.42.1 — 2026-12-04
 
 **Background sizes and places can be worked out.**

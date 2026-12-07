@@ -586,17 +586,26 @@ export const blockStyleSchema = z.object({
   swipeCardWidth: length.optional(),
   swipeCardWidthTablet: length.optional(),
   swipeCardWidthMobile: length.optional(),
-  /** 3.22 — ‹ › buttons for the swipe: none (unset, as before), under the cards on the right, or either side of them. Hidden when the cards fit. */
-  swipeArrows: z.enum(['none', 'belowRight', 'sides']).optional(),
+  /**
+   * 3.22 — ‹ › buttons for the swipe: none (unset, as before), under the cards
+   * on the right, or either side of them. Hidden when the cards fit. 3.43 —
+   * `aboveRight`: side by side over the row's top right corner, out of the
+   * page's flow, in the room the block above already leaves.
+   */
+  swipeArrows: z.enum(['none', 'belowRight', 'sides', 'aboveRight']).optional(),
   /** 3.33 — `none`: phones swipe without the buttons, wider screens keep them. */
   swipeArrowsMobile: z.enum(['none']).optional(),
   /** 3.28 — those buttons in circles (unset, as before) or as bare chevrons, and their box in px. */
   swipeArrowLook: z.enum(['circle', 'plain']).optional(),
   swipeArrowBox: z.number().int().min(20).max(80).optional(),
-  /** 3.37 — the side buttons' distance in from the row's ends (unset 6px); and on tablets and phones. */
+  /** 3.37 — the side buttons' distance in from the row's ends (unset 6px); and on tablets and phones. 3.43 — the buttons above: theirs in from the row's right end (unset 0). */
   swipeArrowInset: length.optional(),
   swipeArrowInsetTablet: length.optional(),
   swipeArrowInsetMobile: length.optional(),
+  /** 3.43 — the buttons above the row: the space between them and the row's top (unset 10px); and on tablets and phones. */
+  swipeArrowLift: length.optional(),
+  swipeArrowLiftTablet: length.optional(),
+  swipeArrowLiftMobile: length.optional(),
   /** 3.29 — an arrow out of sight at its end (unset, dimmed, as before); the arrows filled in the main button's colours. */
   swipeArrowEnds: z.enum(['dim', 'hide']).optional(),
   swipeArrowFill: z.enum(['surface', 'primary']).optional(),

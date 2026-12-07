@@ -938,6 +938,7 @@ export function BlockDesignPanel({
                 <option value="">None</option>
                 <option value="belowRight">Under the cards, on the right</option>
                 <option value="sides">Either side of the cards</option>
+                <option value="aboveRight">Above the cards, on the right</option>
               </Select>
             </Field>
             {current.swipeArrows && current.swipeArrows !== 'none' && (
@@ -959,6 +960,17 @@ export function BlockDesignPanel({
                     <LengthField label="Arrows in from the ends" value={current.swipeArrowInset} placeholder="6px" onChange={set(['swipeArrowInset'])} />
                     <LengthField label="— on tablets" value={current.swipeArrowInsetTablet} placeholder="as above" onChange={set(['swipeArrowInsetTablet'])} />
                     <LengthField label="— on phones" value={current.swipeArrowInsetMobile} placeholder="as above" onChange={set(['swipeArrowInsetMobile'])} />
+                  </>
+                )}
+                {current.swipeArrows === 'aboveRight' && (
+                  <>
+                    {/* 3.43 — out of the flow, in the room the block above leaves. */}
+                    <LengthField label="Arrows in from the right end" value={current.swipeArrowInset} placeholder="0px" onChange={set(['swipeArrowInset'])} />
+                    <LengthField label="— on tablets" value={current.swipeArrowInsetTablet} placeholder="as above" onChange={set(['swipeArrowInsetTablet'])} />
+                    <LengthField label="— on phones" value={current.swipeArrowInsetMobile} placeholder="as above" onChange={set(['swipeArrowInsetMobile'])} />
+                    <LengthField label="Space under the arrows" hint="between them and the cards" value={current.swipeArrowLift} placeholder="10px" onChange={set(['swipeArrowLift'])} />
+                    <LengthField label="— on tablets" value={current.swipeArrowLiftTablet} placeholder="as above" onChange={set(['swipeArrowLiftTablet'])} />
+                    <LengthField label="— on phones" value={current.swipeArrowLiftMobile} placeholder="as above" onChange={set(['swipeArrowLiftMobile'])} />
                   </>
                 )}
                 <Field label="Arrow box" hint="px — empty is 44">

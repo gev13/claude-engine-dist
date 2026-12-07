@@ -26,7 +26,8 @@ export function SwipeArrows({
   fill,
   noPhone,
 }: {
-  placement: 'belowRight' | 'sides';
+  /** 3.43 — `aboveRight`: together over the row's top right corner. */
+  placement: 'belowRight' | 'sides' | 'aboveRight';
   /** 3.28 — bare chevrons, a box of their own. */
   look?: 'circle' | 'plain';
   box?: number;

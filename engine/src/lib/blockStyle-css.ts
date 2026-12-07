@@ -2,6 +2,7 @@ import { BREAKPOINTS, FONT_STACKS, isColor, isUsableLength as isLength } from '.
 import { TIER_RANGE } from './tierRange';
 import { cutLegs, cutPolygon, hasCornerSizes, hasPhoneCorners, leafClip, leafRadii } from './shape';
 import { FOCUS } from './pictureZoom';
+import { UNIT_LENGTH_PATTERN } from './lengthGrammar';
 import { type BlockStyle, type ColumnAlign, type ColumnJustify, type ColumnSticky, type ColumnOrder, type ColumnWidth, BG_POSITION, BG_SIZE, GRADIENT_ANGLES, GRADIENT_STOPS, type RowTracks, SECTION_VIDEO, type SpacingBox, type TypeOverride, isTrackList } from './blockStyle';
 
 /* ═══════════════════════════════════════════════════════════════════════════
@@ -713,6 +714,24 @@ export function blockStyleToCss(
       ] as const) {
         const v = safe(inset);
         if (v && isLength(v)) parts.push(max ? `@media (max-width:${max}px){${root} .he-swipe-nav.is-sides{padding-inline:${v}}}` : `${root} .he-swipe-nav.is-sides{padding-inline:${v}}`);
+      }
+    }
+    /* 3.43 — the buttons above the row: in from its right end and up from its
+       top. The block's own buttons only, never a nested block's. */
+    if (style.swipeArrows === 'aboveRight') {
+      for (const [value, name, max] of [
+        [style.swipeArrowInset, '--he-swipe-inset', 0],
+        [style.swipeArrowInsetTablet, '--he-swipe-inset', 1024],
+        [style.swipeArrowInsetMobile, '--he-swipe-inset', 768],
+        [style.swipeArrowLift, '--he-swipe-lift', 0],
+        [style.swipeArrowLiftTablet, '--he-swipe-lift', 1024],
+        [style.swipeArrowLiftMobile, '--he-swipe-lift', 768],
+      ] as const) {
+        // Added to lengths inside calc(), where a bare 0 is not one: a unit on every number.
+        const raw = safe(value);
+        const v = raw === '0' ? '0px' : raw;
+        const rule = `${root}>.he-swipe-nav.is-aboveRight{${name}:${v}}`;
+        if (v && UNIT_LENGTH_PATTERN.test(v)) parts.push(max ? `@media (max-width:${max}px){${rule}}` : rule);
       }
     }
   }
