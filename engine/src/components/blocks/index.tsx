@@ -6,6 +6,7 @@ import { ArrowRight, Button } from '@/components/ui/Button';
 import { Card, CardGrid, StatCard } from '@/components/ui/Card';
 import { itemClass } from '@/lib/itemStyle';
 import { infoPanelLook } from '@/lib/infoPanelLook';
+import { proseList } from '@/lib/listLook';
 import { Eyebrow } from '@/components/ui/Eyebrow';
 import { Lede } from '@/components/ui/Heading';
 import { Prose } from '@/components/ui/Prose';
@@ -110,6 +111,9 @@ function ProseHead({ place, placeMobile, has, children }: { place?: 'start' | 'c
 export function ProseBlock(p: P<'prose'>) {
   // 3.26 — plain paragraphs at the reading measure (as before) or the full width.
   const measure = p.measure === 'full' ? 'max-w-none' : 'max-w-[62ch]';
+  // 3.44 — the rich text's bullet list as tiles or ruled rows, its items' type, the space above it.
+  const list = proseList(p);
+  const hasList = Object.keys(list.style).length > 0;
   return (
     <Section tone={p.tone ?? 'base'} size="lg">
       <div
@@ -127,10 +131,12 @@ export function ProseBlock(p: P<'prose'>) {
           // 3.37 — the space under the title, and on phones.
           p.titleGap && 'he-prose-tg',
           p.titleGapMobile && 'he-prose-tg-m',
+          ...list.classes,
         )}
         style={
-          p.paragraphGap || p.textWidth || p.textWidthMobile || p.titleGap || p.titleGapMobile
+          p.paragraphGap || p.textWidth || p.textWidthMobile || p.titleGap || p.titleGapMobile || hasList
             ? ({
+                ...list.style,
                 ...(p.paragraphGap ? { '--he-prose-gap': p.paragraphGap } : {}),
                 ...(p.textWidth ? { '--he-prose-w': p.textWidth } : {}),
                 ...(p.textWidthMobile ? { '--he-prose-w-m': p.textWidthMobile } : {}),

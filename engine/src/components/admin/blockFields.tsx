@@ -46,6 +46,7 @@ import { SHARE_LABELS, SHARE_NETWORKS } from '@/lib/share';
 import { FORM_FIELD_LABELS, FORM_FIELD_TYPES } from '@/lib/forms';
 import { AfterFields, FormSettingsFields, ShowIfField, type After } from '@/components/admin/FormSettingsFields';
 import { FormSpacingFields, InfoPanelListFields } from '@/components/admin/FormsLookFields';
+import { PointsLookFields, ProseListFields } from '@/components/admin/ListLookFields';
 import { LOTTIE_PLAY, LOTTIE_PLAY_LABELS } from '@/lib/lottie';
 import { cn } from '@/lib/utils';
 
@@ -5672,6 +5673,8 @@ function TypeFields({
             <PropSelect label="Eyebrow and title" k="headPlace" fallback="" options={[['', 'At the start'], ['center', 'Centred as one group, words at its start']]} props={props} set={(next) => set(withOpt(next, 'headPlace', next.headPlace || undefined))} />
             <PropSelect label="— on phones" k="headPlaceMobile" fallback="" options={[['', 'As above'], ['start', 'At the start'], ['center', 'Centred as one group']]} props={props} set={(next) => set(withOpt(next, 'headPlaceMobile', next.headPlaceMobile || undefined))} />
           </div>
+          {/* 3.44 */}
+          <ProseListFields props={props} set={set} />
           <StringListRepeater
             label="Paragraphs"
             hint="One box per paragraph. Enter starts a new line inside the same paragraph."
@@ -5885,7 +5888,9 @@ function TypeFields({
               {/* 3.37 */}
               <OptText label="Bullet text indent" k="pointsInset" placeholder="1.1em" props={props} set={set} />
               {/* 3.38 */}
-              <PropSelect label="Bullet columns" k="pointsColumnWidth" fallback="" options={[['', 'Of equal width'], ['auto', 'Each as wide as its words']]} props={props} set={(next) => set(withOpt(next, 'pointsColumnWidth', next.pointsColumnWidth || undefined))} />
+              <PropSelect label="Bullet columns" k="pointsColumnWidth" fallback="" options={[['', 'Of equal width'], ['auto', 'Each as wide as its words'], ['fit', 'Filling the width, a long point’s column wider where it fits']]} props={props} set={(next) => set(withOpt(next, 'pointsColumnWidth', next.pointsColumnWidth || undefined))} />
+              {/* 3.44 */}
+              <PointsLookFields props={props} set={set} />
               <OptText label="Space under the number and label" k="labelGap" placeholder="as drawn" props={props} set={set} />
               <OptText label="— on phones" k="labelGapMobile" placeholder="as above" props={props} set={set} />
               <OptText label="Number, label and title set in by" k="headInset" placeholder="none" props={props} set={set} />

@@ -1,6 +1,14 @@
 {
-  "latest": "3.43.0",
+  "latest": "3.44.0",
   "releases": [
+    {
+      "version": "3.44.0",
+      "date": "2026-12-18",
+      "summary": "Opt-in: overlay card points as tiles (pointsLook 'tiles', pointsTile: colour, padding, leaf/cut corners; rows equally tall) and pointsColumnWidth 'fit' (a long point's column grows where it fits). A Text block's rich-text bullet list as tiles or ruled rows (listLook, listLookMobile, listTile, listRule), its items' type (listType) and listSpace. Unset, nothing changes.",
+      "requiresMigration": false,
+      "minNode": "22.12.0",
+      "url": "https://github.com/gev13/claude-engine-dist/blob/main/CHANGELOG.md"
+    },
     {
       "version": "3.43.0",
       "date": "2026-12-07",

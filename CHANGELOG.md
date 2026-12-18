@@ -10,6 +10,35 @@ improvements.
 
 ---
 
+## 3.44.0 — 2026-12-18
+
+**List items drawn as tiles, or as ruled rows.**
+
+New (nothing changes until it is chosen):
+
+- **Pictures with text over them → Bullet points drawn as tiles**
+  (`pointsLook: 'tiles'`, `pointsTile`): each bullet point a tile with no
+  marker or indent — its colour (any CSS colour), padding (one or two
+  lengths) and corners (leaf or cut, per corner and on phones; empty,
+  square). The tiles of a row are equally tall, their words centred, in the
+  cards' text type; *Space between bullet points* is the space between tiles.
+- **Bullet columns → Filling the width** (`pointsColumnWidth: 'fit'`): the
+  columns share the words' box, and a column whose longest point does not fit
+  its share grows to it, wherever the points then fit side by side whole;
+  elsewhere (a narrower card, a phone) equal columns, where a long point
+  wraps.
+- **Text → The bullet list in the rich text** (`listLook`, `listLookMobile`):
+  the rich text's bullet list drawn as full-width tiles (`listTile`: colour,
+  padding, corners, the space between them) or as rows with a line between
+  them (`listRule`: padding, the line's colour and width), with a look of its
+  own on phones (or the plain list). The list stays in the one translated
+  rich-text field.
+- **The items' type** (`listType`: face, size and phone size, weight, line
+  height, letter spacing, colour), with either look or none, and **the space
+  above the list** (`listSpace`).
+
+---
+
 ## 3.43.0 — 2026-12-07
 
 **Arrows above a sliding row.**

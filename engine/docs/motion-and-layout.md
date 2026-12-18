@@ -923,3 +923,42 @@ written before 3.42.1 are drawn exactly as before.
   reaches them after the cards, as before. In a gallery whose pictures widen
   (3.42) they stay put, because the row keeps its length and place.
 
+
+## List items drawn as tiles or ruled rows (3.44)
+
+**Pictures with text over them (cards)** — the cards' bullet points:
+
+- **Bullet points drawn as tiles → Each bullet point: A tile.** Each point
+  loses its bullet and indent and becomes a tile with its own colour (any
+  colour, `rgba()` included; empty is a faint tint of the text), padding (one
+  length, or top and bottom then the sides, e.g. `10px 12px`) and corners —
+  *Leaf* rounds the corners you tick (top right and bottom left is the leaf
+  shape), *Cut* cuts them; both take a size per corner and on phones. Empty
+  corners are square. The tiles of one row are equally tall, their words
+  centred down them, and keep the cards' text type. *Space between bullet
+  points* is the space between tiles (one length, or rows then columns).
+- **Bullet columns → Filling the width, a long point's column wider.** The
+  columns share the words' box equally, and a column whose longest point does
+  not fit its share grows to it, the others sharing what is left. Wherever the
+  points would then not fit side by side whole (a narrower card, a phone), the
+  columns are equal and a long point wraps onto a second line; the page checks
+  this as the window is resized. Before its script runs, the columns are equal.
+
+**Text** — the bullet list in its rich text (the list stays part of the one
+rich-text field, so it is translated with it):
+
+- **The bullet list in the rich text → Bullet list drawn as**: *Tiles, one
+  under another* (full width; the tiles' colour, padding, corners as above, and
+  the space between them, empty 8px) or *Rows with a line between them* (each
+  item's padding, empty `12px 0`; a line under every item but the last, its
+  colour and width, empty a faint 1px line in the text colour). Neither shows
+  a bullet or an indent. **— on phones** takes a look of its own (768px and
+  narrower), or *A list, as the theme draws it*; empty keeps the look above.
+- **The items' type** — face, size (and on phones), weight, line height,
+  letter spacing and colour — applies with either look, or with neither.
+- **Space above the list** sets the space between the paragraph and the list,
+  over *Space between paragraphs*.
+- Only the rich text's top-level bullet list (`ul`) is drawn this way;
+  numbered lists and lists inside a list are left as they are.
+
+Nothing changes until one of these is set.

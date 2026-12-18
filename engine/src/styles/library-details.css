@@ -427,3 +427,45 @@
   .he-prose__head.is-hp-m-center { width: fit-content; max-width: 100%; margin-inline: auto; }
   .he-prose__head.is-hp-m-start { width: auto; margin-inline: 0; }
 }
+
+/* 3.44 — a card's bullet points as tiles: no marker, no indent; each tile its colour, padding and corners
+   (a leaf's radii or a cut's clip, and on phones), the tiles of a row equally tall, their words centred down them.
+   And columns that share the words' box, a column growing to its longest point wherever the points then fit
+   side by side; elsewhere equal columns, where a long point wraps. */
+@layer he-details {
+  .he-fgrid.is-points-tiles .he-ocard__points { list-style: none; padding: 0; }
+  .he-fgrid.is-points-tiles .he-ocard__points > li { display: flex; align-items: center; min-width: 0; margin: 0; padding: var(--he-ocard-pt-pad, 0.6em 0.8em); background: var(--he-ocard-pt-bg, color-mix(in srgb, currentColor 10%, transparent)); border-radius: var(--he-ocard-pt-radius, 0); clip-path: var(--he-ocard-pt-clip, none); }
+  @media (width <= 48rem) {
+    .he-fgrid.is-points-tiles .he-ocard__points > li { border-radius: var(--he-ocard-pt-radius-m, var(--he-ocard-pt-radius, 0)); clip-path: var(--he-ocard-pt-clip-m, var(--he-ocard-pt-clip, none)); }
+  }
+  /* `is-fit` is PointsFit's, on a list whose growing columns fit its box; without it (or the script) the columns are equal. */
+  .he-fgrid.is-points-fit .he-ocard__points.is-fit { grid-template-columns: repeat(var(--he-ocard-pcols, 1), minmax(max-content, 1fr)); }
+}
+
+/* 3.44 — a Text block's bullet list (the rich text's own `ul`) as tiles or as ruled rows: `he-ll-d-*` from
+   tablets up, `he-ll-m-*` on phones; the items' type and the space above the list. Unlayered, over the
+   rich-text list rules the theme writes (unlayered too) and the `prose-edge` utility's marker. */
+@media (width > 48rem) {
+  .he-ll-d-tiles .prose-edge > ul { display: grid; gap: var(--he-ll-t-gap, 8px); list-style: none; padding-left: 0; }
+  .he-ll-d-tiles .prose-edge > ul > li { position: static; margin: 0; padding: var(--he-ll-t-pad, 0.6em 0.8em); background: var(--he-ll-t-bg, color-mix(in srgb, currentColor 8%, transparent)); border-radius: var(--he-ll-t-radius, 0); clip-path: var(--he-ll-t-clip, none); }
+  .he-ll-d-rules .prose-edge > ul { list-style: none; padding-left: 0; }
+  .he-ll-d-rules .prose-edge > ul > li { position: static; margin: 0; padding: var(--he-ll-r-pad, 12px 0); border-bottom: var(--he-ll-r-width, 1px) solid var(--he-ll-r-color, color-mix(in srgb, currentColor 20%, transparent)); }
+  .he-ll-d-rules .prose-edge > ul > li:last-child { border-bottom: 0; }
+  :is(.he-ll-d-tiles, .he-ll-d-rules) .prose-edge > ul > li::before { content: none; }
+}
+@media (width <= 48rem) {
+  .he-ll-m-tiles .prose-edge > ul { display: grid; gap: var(--he-ll-t-gap, 8px); list-style: none; padding-left: 0; }
+  .he-ll-m-tiles .prose-edge > ul > li { position: static; margin: 0; padding: var(--he-ll-t-pad, 0.6em 0.8em); background: var(--he-ll-t-bg, color-mix(in srgb, currentColor 8%, transparent)); border-radius: var(--he-ll-t-radius-m, var(--he-ll-t-radius, 0)); clip-path: var(--he-ll-t-clip-m, var(--he-ll-t-clip, none)); }
+  .he-ll-m-rules .prose-edge > ul { list-style: none; padding-left: 0; }
+  .he-ll-m-rules .prose-edge > ul > li { position: static; margin: 0; padding: var(--he-ll-r-pad, 12px 0); border-bottom: var(--he-ll-r-width, 1px) solid var(--he-ll-r-color, color-mix(in srgb, currentColor 20%, transparent)); }
+  .he-ll-m-rules .prose-edge > ul > li:last-child { border-bottom: 0; }
+  :is(.he-ll-m-tiles, .he-ll-m-rules) .prose-edge > ul > li::before { content: none; }
+}
+.he-ll-type .prose-edge > ul > li { font-family: var(--he-ll-font, revert-layer); font-size: var(--he-ll-size, revert-layer); font-weight: var(--he-ll-weight, revert-layer); line-height: var(--he-ll-line, revert-layer); letter-spacing: var(--he-ll-tracking, revert-layer); color: var(--he-ll-color, revert-layer); }
+@media (width <= 64rem) {
+  .he-ll-type .prose-edge > ul > li { line-height: var(--he-ll-line-t, var(--he-ll-line, revert-layer)); }
+}
+@media (width <= 48rem) {
+  .he-ll-type .prose-edge > ul > li { font-size: var(--he-ll-size-m, var(--he-ll-size, revert-layer)); line-height: var(--he-ll-line-m, var(--he-ll-line-t, var(--he-ll-line, revert-layer))); }
+}
+.he-ll-space .prose-edge > * + ul { margin-top: var(--he-ll-space); }

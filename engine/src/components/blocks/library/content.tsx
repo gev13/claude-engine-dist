@@ -11,6 +11,8 @@ import { cn } from '@/lib/utils';
 import { itemClass } from '@/lib/itemStyle';
 import { cardMotion } from '@/lib/cardMotion';
 import { pictureZoom } from '@/lib/pictureZoom';
+import { pointsTiles } from '@/lib/listLook';
+import { PointsFit } from './PointsFit';
 import { BlockHead, BlockTitle } from '../parts';
 import { CountUp } from './CountUp';
 import { MediaFill } from './media';
@@ -317,6 +319,8 @@ export function CardGridVariant(p: P<'cardGrid'> & { blockId?: string }) {
     ...(p.variant === 'overlay' && p.pointsInset && isLength(p.pointsInset) ? { '--he-ocard-pin': p.pointsInset } : {}),
     ...(p.variant === 'overlay' && p.rowTracks?.length && p.gap ? { '--he-rt-gap': p.gap } : {}),
     ...(p.variant === 'overlay' && p.rowTracks?.length && p.gapTablet ? { '--he-rt-gap-t': p.gapTablet } : {}),
+    // 3.44 — the bullet points drawn as tiles.
+    ...pointsTiles(p).style,
   } as React.CSSProperties;
   // 3.24 — the card link's mark: the chevron as before, or the theme's "Read more" arrow (which Appearance → Buttons styles).
   const moreMark =
@@ -489,6 +493,9 @@ export function CardGridVariant(p: P<'cardGrid'> & { blockId?: string }) {
     overlay && p.headInset && 'has-hi',
     overlay && p.headInsetMobile && 'has-hi-m',
     overlay && p.pointsColumnWidth === 'auto' && 'is-points-auto',
+    // 3.44 — columns that share the box, a long point's column growing to it; the points as tiles.
+    overlay && p.pointsColumnWidth === 'fit' && 'is-points-fit',
+    pointsTiles(p).className,
     p.titleHover === 'none' && 'no-title-line',
     p.linkArea === 'links' && 'is-links-own',
     // 3.29
@@ -630,6 +637,8 @@ export function CardGridVariant(p: P<'cardGrid'> & { blockId?: string }) {
             );
           })}
         </ul>
+        {/* 3.44 — the growing bullet columns, turned off where they would not fit. */}
+        {overlay && p.pointsColumnWidth === 'fit' && <PointsFit />}
       </div>
     </section>
   );

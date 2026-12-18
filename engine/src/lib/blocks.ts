@@ -1,6 +1,7 @@
 import { z } from 'zod';
 import { INFO_ICONS } from './infoIcons';
 import { infoPanelListFields } from './infoPanelLook';
+import { proseListFields, tileSchema } from './listLook';
 import { formSpacingFields } from './formSpacing';
 import { cardHoverSchema } from './cardHover';
 import { postCardExtras } from './blog';
@@ -369,6 +370,8 @@ export const blockSchemas = {
     /** 3.38.3 — the eyebrow and title as one group, at the start (unset, as before) or centred, their words still at the group's start; and on phones. The text below is not moved. */
     headPlace: z.enum(['start', 'center']).optional(),
     headPlaceMobile: z.enum(['start', 'center']).optional(),
+    /** 3.44 — the rich text's bullet list drawn as tiles or as ruled rows (and on phones), its items' type, the space above it; see `lib/listLook.ts`. */
+    ...proseListFields,
   }),
 
   /** Heading on the left, a stack of labelled points on the right. */
@@ -478,7 +481,18 @@ export const blockSchemas = {
     headInsetMobile: z.string().trim().max(40).refine(isLength, 'Not a valid CSS length').optional(),
     pointsInset: z.string().trim().max(40).refine(isLength, 'Not a valid CSS length').optional(),
     /** 3.38 — bullet columns of equal width (unset) or each as wide as its own words (`auto`), with the gap between. */
-    pointsColumnWidth: z.enum(['equal', 'auto']).optional(),
+    pointsColumnWidth: z.enum(['equal', 'auto', 'fit']).optional(),
+    /**
+     * 3.44 — `fit`: the columns share the words' box equally, and a column
+     * whose longest point does not fit its share grows to it (the others
+     * share what is left) — wherever the points then fit side by side whole;
+     * elsewhere equal columns, where long points wrap (`PointsFit` decides in
+     * the browser). `pointsLook: 'tiles'` draws each point as a tile —
+     * no marker, no indent, `pointsTile`'s colour, padding and corners —
+     * the tiles of a row equally tall, their words centred down them.
+     */
+    pointsLook: z.enum(['bullets', 'tiles']).optional(),
+    pointsTile: tileSchema.optional(),
     /** 3.34 — the lift tuned (`hover: 'lift'`), and a row of pictures with text over them that widen; see `lib/cardMotion.ts`. */
     ...cardMotionFields,
     cards: z.array(
