@@ -2,6 +2,7 @@
 
 import { usePathname } from 'next/navigation';
 import { useEffect, useRef, useState } from 'react';
+import type { LanguagePill } from '@/lib/chrome';
 import { localeName } from '@/lib/locales';
 import { cn } from '@/lib/utils';
 
@@ -57,7 +58,35 @@ export type LanguageLook = {
   order?: string[];
   mark?: 'underline' | 'colour';
   gap?: string;
+  /** 3.45 — the menu drawn as a pill that grows down into a panel. */
+  menuStyle?: 'pill';
+  pill?: LanguagePill;
 };
+
+/** 3.45 — the pill's chevron: a thin open "v" filling its box, its line drawn on the edges (overflow shows the half that falls outside). */
+function PillChevron({ pill }: { pill?: LanguagePill }) {
+  const w = pill?.chevronWidth ?? 10;
+  const h = pill?.chevronHeight ?? 6;
+  const stroke = pill?.chevronStroke ?? 1.5;
+  return (
+    <svg className="he-lang__chev" width={w} height={h} viewBox={`0 0 ${w} ${h}`} aria-hidden="true">
+      <path d={`M0 0L${w / 2} ${h}L${w} 0`} fill="none" stroke="currentColor" strokeWidth={stroke} strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
+  );
+}
+
+/** 3.45 — what the pill shows: an optional chevron-sized space, the code, the chevron. Drawn twice: once hidden, to size the pill in the header's flow, and once in the panel. */
+function PillRow({ code, label, pill }: { code: string; label: string; pill?: LanguagePill }) {
+  return (
+    <>
+      {pill?.chevronBalance && <span className="he-lang__balance" aria-hidden="true" />}
+      <span className="he-lang__code" lang={code} aria-hidden="true">
+        {label}
+      </span>
+      <PillChevron pill={pill} />
+    </>
+  );
+}
 
 export function LanguageSwitcher({
   locales,
@@ -78,6 +107,7 @@ export function LanguageSwitcher({
   const [open, setOpen] = useState(false);
   const [alternates, setAlternates] = useState<Record<string, string>>({});
   const box = useRef<HTMLDivElement>(null);
+  const button = useRef<HTMLButtonElement>(null);
 
   const pathname = usePathname();
 
@@ -99,7 +129,10 @@ export function LanguageSwitcher({
       if (box.current && !box.current.contains(event.target as Node)) setOpen(false);
     };
     const escape = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') setOpen(false);
+      if (event.key !== 'Escape') return;
+      // 3.45 — closing from inside the list hands focus back to the button rather than to the page.
+      if (box.current?.contains(document.activeElement)) button.current?.focus();
+      setOpen(false);
     };
     document.addEventListener('mousedown', away);
     document.addEventListener('keydown', escape);
@@ -114,6 +147,47 @@ export function LanguageSwitcher({
   /** This page in that language if it exists; that language's home if not. */
   const hrefFor = (code: string) => alternates[code] ?? (code === defaultLocale ? '/' : `/${code}`);
 
+  const label = (code: string) => look?.labels?.[code] || code.toUpperCase();
+
+  /* 3.45 — the pill: the current code and a chevron in a rounded box, which
+     grows down over the page into a panel listing the other languages. The
+     panel is placed over a hidden copy of the closed pill, so the header keeps
+     its height and the open panel takes the pill's width. */
+  if (look?.menuStyle === 'pill' && look.look !== 'inline') {
+    const others = (look.order?.length ? [...look.order.filter((code) => locales.includes(code)), ...locales.filter((code) => !look.order!.includes(code))] : locales).filter((code) => code !== current);
+    return (
+      <div className={cn('he-lang he-lang--pill', open && 'is-open', keep && 'he-keep', className)} ref={box}>
+        <span className="he-lang__ghost" aria-hidden="true">
+          <PillRow code={current} label={label(current)} pill={look.pill} />
+        </span>
+        <div className="he-lang__panel">
+          <button
+            ref={button}
+            type="button"
+            className="he-lang__button"
+            aria-expanded={open}
+            aria-haspopup="true"
+            aria-label={`Language: ${localeName(current)}`}
+            onClick={() => setOpen((was) => !was)}
+          >
+            <PillRow code={current} label={label(current)} pill={look.pill} />
+          </button>
+          {open && (
+            <ul className="he-lang__list">
+              {others.map((code) => (
+                <li key={code}>
+                  <a href={hrefFor(code)} className="he-lang__item" lang={code} hrefLang={code} aria-label={localeName(code)}>
+                    {label(code)}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          )}
+        </div>
+      </div>
+    );
+  }
+
   /* 3.29 — the codes in a row (РУ  ՀՅ  EN), the current one marked; each
      reads as its own language to a screen reader. */
   if (look?.look === 'inline') {
@@ -126,7 +200,7 @@ export function LanguageSwitcher({
         {ordered.map((code) => (
           <li key={code}>
             <a href={hrefFor(code)} className="he-langs__item" lang={code} hrefLang={code} aria-label={localeName(code)} aria-current={code === current ? 'true' : undefined}>
-              {look.labels?.[code] || code.toUpperCase()}
+              {label(code)}
             </a>
           </li>
         ))}
@@ -138,6 +212,7 @@ export function LanguageSwitcher({
     // `he-keep` survives the breakpoint that collapses the header's actions.
     <div className={cn('he-lang', keep && 'he-keep', className)} ref={box}>
       <button
+        ref={button}
         type="button"
         className="he-lang__button"
         aria-expanded={open}

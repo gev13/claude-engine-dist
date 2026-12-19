@@ -165,6 +165,70 @@
   .he-lang__item:hover { color: var(--color-bone); background: var(--color-ink); }
   .he-lang__item[aria-current='true'] { color: var(--color-flare-soft); }
 
+  /* 3.45 — the menu as a pill (`languages.menuStyle: 'pill'`): the current
+     code and a chevron in a rounded box that grows down over the page into a
+     panel listing the other languages. A hidden copy of the closed pill holds
+     its place in the header, so the bar keeps its height; the panel is laid
+     over it and takes its width. Every value is a custom property the theme
+     writes only when set (chromeCss.ts). */
+  .he-lang--pill { display: inline-block; vertical-align: middle; }
+  .he-lang__ghost,
+  .he-lang--pill .he-lang__button {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--he-lp-gap, 8px);
+    padding: var(--he-lp-pad, 6px 12px);
+    font-family: var(--he-nav-family);
+    font-size: var(--he-nav-size);
+    letter-spacing: var(--he-nav-tracking);
+    text-transform: var(--he-nav-transform);
+    line-height: var(--he-lp-line, normal);
+    white-space: nowrap;
+  }
+  .he-lang__ghost { visibility: hidden; }
+  .he-lang__panel {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    z-index: 40;
+    background: var(--he-lp-bg, var(--color-surface));
+    border-radius: var(--he-lp-radius, 18px);
+    box-shadow: var(--he-lp-shadow, none);
+  }
+  .he-lang--pill .he-lang__button { width: 100%; border-radius: inherit; color: var(--he-lp-code, var(--he-nav-active, var(--color-flare-soft))); }
+  .he-lang--pill .he-lang__button:hover { color: var(--he-lp-code, var(--he-nav-active, var(--color-flare-soft))); }
+  .he-lang--pill .he-lang__chev { flex: none; overflow: visible; color: var(--he-lp-chev, currentColor); }
+  .he-lang__balance { flex: none; width: var(--he-lp-cw, 10px); }
+  .he-lang--pill .he-lang__list {
+    position: static;
+    display: grid;
+    justify-items: center;
+    gap: var(--he-lp-igap, 8px);
+    min-width: 0;
+    /* The space is counted from the code's line, under which the button already has its padding. */
+    margin: calc(var(--he-lp-lgap, 8px) - var(--he-lp-padb, 6px)) 0 0;
+    padding: 0 0 var(--he-lp-end, 8px);
+    background: none;
+    border: 0;
+    animation: he-lp-open calc(0.18s * var(--he-motion, 1)) var(--ease-edge);
+  }
+  .he-lang--pill .he-lang__item {
+    padding: 0;
+    font-family: var(--he-nav-family);
+    font-size: var(--he-nav-size);
+    letter-spacing: var(--he-nav-tracking);
+    text-transform: var(--he-nav-transform);
+    line-height: var(--he-lp-iline, var(--he-lp-line, normal));
+    color: var(--he-lp-item, var(--he-nav-color, inherit));
+    background: none;
+    transition: color calc(0.15s * var(--he-motion, 1));
+  }
+  .he-lang--pill .he-lang__item:hover { color: var(--he-nav-active, var(--color-flare-soft)); background: none; }
+  @keyframes he-lp-open { from { opacity: 0; } }
+  @media (prefers-reduced-motion: reduce) { .he-lang--pill .he-lang__list { animation: none; } }
+
   .he-hdr__toggle {
     display: none;
     align-items: center;

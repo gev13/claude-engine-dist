@@ -372,7 +372,7 @@ export function Header(props: HeaderProps) {
           locales={props.locales}
           current={props.locale ?? props.locales[0]!}
           defaultLocale={props.defaultLocale ?? props.locales[0]!}
-          look={chrome.languages}
+          look={chrome.languages?.headerLook ? { ...chrome.languages, look: chrome.languages.headerLook } : chrome.languages}
           keep={!chrome.languages?.inMenu}
         />
       )}

@@ -900,6 +900,51 @@ function ParsedField({ label, hint, shown, maxLength, onCommit }: { label: strin
   );
 }
 
+/** 3.45 — a number that may have decimals, saved when the field is left; empty is the default. */
+function DecimalField({ label, hint, value, min, max, onChange }: { label: string; hint?: string; value: number | undefined; min: number; max: number; onChange: (next: number | undefined) => void }) {
+  return (
+    <ParsedField
+      label={label}
+      hint={hint}
+      shown={value === undefined ? '' : String(value)}
+      maxLength={8}
+      onCommit={(text) => {
+        const n = Number(text.trim().replace(',', '.'));
+        onChange(text.trim() === '' || !Number.isFinite(n) ? undefined : Math.min(max, Math.max(min, n)));
+      }}
+    />
+  );
+}
+
+/** 3.45 — the language menu drawn as a pill: the pill, its code and chevron, and the open panel. */
+function LanguagePillFields({ pill, set }: { pill: NonNullable<NonNullable<Chrome['languages']>['pill']> | undefined; set: Setter }) {
+  const at = (key: string) => ['chrome', 'languages', 'pill', key] as const;
+  return (
+    <div className="space-y-4 border-t border-hairline pt-4">
+      <p className="m-0 text-[13px] text-ash">The pill. Every field empty keeps it as drawn; the open panel is the pill grown down, with the same colour, corners, shadow and width.</p>
+      <div className="grid gap-4 sm:grid-cols-2">
+        <ColorField label="Colour" placeholder="the surface colour" value={pill?.background} onChange={(value) => set(at('background'))(value || undefined)} />
+        <TextField label="Padding" hint="one to four sizes, e.g. 6px 12px" value={pill?.padding} maxLength={60} placeholder="6px 12px" onChange={set(at('padding'))} />
+        <TextField label="Corners" value={pill?.radius} maxLength={40} placeholder="18px" onChange={set(at('radius'))} />
+        <TextField label="Shadow" hint="e.g. 0 4px 12px rgba(0,0,0,0.1), or none" value={pill?.shadow} maxLength={120} placeholder="none" onChange={set(at('shadow'))} />
+        <ColorField label="The code’s colour" placeholder="the active colour" value={pill?.codeColor} onChange={(value) => set(at('codeColor'))(value || undefined)} />
+        <TextField label="The code’s line height" hint="e.g. 1.25 or 20px" value={pill?.line} maxLength={40} placeholder="normal" onChange={set(at('line'))} />
+        <TextField label="Space between the code and the chevron" value={pill?.gap} maxLength={40} placeholder="8px" onChange={set(at('gap'))} />
+        <NumberField label="Chevron width" hint="px" min={4} max={40} placeholder="10" value={pill?.chevronWidth} onChange={set(at('chevronWidth'))} />
+        <NumberField label="Chevron height" hint="px" min={2} max={40} placeholder="6" value={pill?.chevronHeight} onChange={set(at('chevronHeight'))} />
+        <DecimalField label="Chevron line" hint="px, e.g. 1.5" min={0.5} max={6} value={pill?.chevronStroke} onChange={set(at('chevronStroke'))} />
+        <ColorField label="Chevron colour" placeholder="the code’s" value={pill?.chevronColor} onChange={(value) => set(at('chevronColor'))(value || undefined)} />
+        <ColorField label="The other codes’ colour in the panel" placeholder="as in the row" value={pill?.itemColor} onChange={(value) => set(at('itemColor'))(value || undefined)} />
+        <TextField label="Their line height" value={pill?.itemLine} maxLength={40} placeholder="the code’s" onChange={set(at('itemLine'))} />
+        <TextField label="Space between them" value={pill?.itemGap} maxLength={40} placeholder="8px" onChange={set(at('itemGap'))} />
+        <TextField label="Space from the code to the first" hint="counted from the code’s line" value={pill?.listGap} maxLength={40} placeholder="8px" onChange={set(at('listGap'))} />
+        <TextField label="Space under the last" value={pill?.listEnd} maxLength={40} placeholder="8px" onChange={set(at('listEnd'))} />
+      </div>
+      <Check label="A chevron-sized space before the code too, so the code sits in the middle" value={pill?.chevronBalance} onChange={set(at('chevronBalance'))} />
+    </div>
+  );
+}
+
 /** 3.29 — Appearance → Header: the language switcher, on a site with more than one language. */
 export function LanguagesPanel({ chrome, set }: Props) {
   const languages = chrome?.languages;
@@ -918,6 +963,24 @@ export function LanguagesPanel({ chrome, set }: Props) {
               { value: 'inline', label: 'The codes in a row — РУ  ՀՅ  EN' },
             ]}
             onChange={set(at('look'))}
+          />
+          {/* 3.45 */}
+          <ChoiceField
+            label="Look in the header bar"
+            hint="the open menu and the footer keep the look above"
+            value={languages?.headerLook}
+            inherited={languages?.look ?? 'menu'}
+            options={[
+              { value: 'menu', label: 'A menu — the code, opening the languages' },
+              { value: 'inline', label: 'The codes in a row' },
+            ]}
+            onChange={set(at('headerLook'))}
+          />
+          <ChoiceField
+            label="How the menu is drawn"
+            value={languages?.menuStyle}
+            options={[{ value: 'pill', label: 'A pill that opens into a panel' }]}
+            onChange={set(at('menuStyle'))}
           />
           <ChoiceField
             label="The current language in the row"
@@ -1019,6 +1082,7 @@ export function LanguagesPanel({ chrome, set }: Props) {
             }}
           />
         </div>
+        {languages?.menuStyle === 'pill' && <LanguagePillFields pill={languages.pill} set={set} />}
         <Check label="In the open menu, under the links (the header bar's copy then folds away with the links)" value={languages?.inMenu} onChange={set(at('inMenu'))} />
         <p className="m-0 text-[12px] text-smoke">The languages themselves are set in Settings. A site with one language shows no switcher.</p>
       </div>

@@ -429,8 +429,37 @@ function languagesCss(l: NonNullable<Chrome['languages']>): string[] {
     if (!CODE.test(code) || typeof face !== 'string' || !FACE.test(face) || !Object.prototype.hasOwnProperty.call(FONT_STACKS, face)) continue;
     // 3.38.1 — firmly, and heavier than a language's one face (`localeFonts.<locale>.all`), so a code keeps its own face on every page.
     out.push(`:root :is(.he-langs__item,.he-lang__item):lang(${code}){font-family:${FONT_STACKS[face]}!important}`);
+    // 3.45 — and the pill's current code, only where the pill is drawn.
+    if (l.menuStyle === 'pill') out.push(`:root .he-lang__code:lang(${code}){font-family:${FONT_STACKS[face]}!important}`);
   }
+  if (l.menuStyle === 'pill') out.push(pillCss(l.pill ?? {}, col(l.color)));
   return out;
+}
+
+/** 3.45 — the language pill's values, as the custom properties library.css reads; nothing for an unset one. */
+function pillCss(p: NonNullable<NonNullable<Chrome['languages']>['pill']>, rowColour: string | undefined): string {
+  const pad = box(p.padding);
+  const sides = pad?.split(' ');
+  const shadow = p.shadow === 'none' ? 'none' : ok(SHADOW, p.shadow) ? p.shadow.trim().replace(/\s+/g, ' ') : undefined;
+  const px = (v: number | undefined) => (v === undefined ? undefined : `${v}px`);
+  return rule('.he-lang--pill', [
+    ['--he-lp-bg', col(p.background)],
+    ['--he-lp-pad', pad],
+    // The padding under the code: the third of four sizes, else the first.
+    ['--he-lp-padb', sides ? (sides[2] ?? sides[0]) : undefined],
+    ['--he-lp-radius', len(p.radius)],
+    ['--he-lp-shadow', shadow],
+    ['--he-lp-gap', len(p.gap)],
+    ['--he-lp-code', col(p.codeColor)],
+    ['--he-lp-line', line(p.line)],
+    ['--he-lp-cw', px(num(p.chevronWidth, 4, 40))],
+    ['--he-lp-chev', col(p.chevronColor)],
+    ['--he-lp-item', col(p.itemColor) ?? rowColour],
+    ['--he-lp-iline', line(p.itemLine)],
+    ['--he-lp-igap', len(p.itemGap)],
+    ['--he-lp-lgap', len(p.listGap)],
+    ['--he-lp-end', len(p.listEnd)],
+  ]);
 }
 
 /** The stylesheet for the 3.28 chrome details; empty when none is set. */

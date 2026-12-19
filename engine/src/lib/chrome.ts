@@ -556,6 +556,39 @@ export const chromeSchema = z.object({
       faces: z.record(z.string().regex(CODE), z.string().trim().regex(FACE, 'A face from the font list')).optional(),
       /** 3.37 — in the open full-screen menu: at the menu's foot (unset) or straight after the links. */
       menuPlace: z.enum(['foot', 'afterLinks']).optional(),
+      /** 3.45 — the header bar's own look; unset follows `look`. The open menu's and the footer's copies keep `look`. */
+      headerLook: z.enum(['menu', 'inline']).optional(),
+      /** 3.45 — how the menu look is drawn: a plain button and a bordered list (unset), or a pill with the current code that grows down into a panel listing the others. */
+      menuStyle: z.enum(['pill']).optional(),
+      /** 3.45 — the pill's details; each unset keeps the drawn look. */
+      pill: z
+        .object({
+          /** The pill's and the open panel's colour, padding (one to four sizes), corners and shadow. */
+          background: colour(),
+          padding: box(),
+          radius: len('A size such as 20px'),
+          shadow: z.union([z.literal('none'), z.string().trim().max(120).regex(SHADOW, 'Such as 0 6px 10px rgba(0,0,0,0.06), or none')]).optional(),
+          /** The space between the code and the chevron. */
+          gap: len('A length such as 12px'),
+          /** The current language's code: its colour (unset, the active colour) and line height. */
+          codeColor: colour(),
+          line: z.string().trim().max(40).regex(LINE, 'A line height such as 1.25 or 20px').optional(),
+          /** The chevron: width and height (px), line weight (px) and colour (unset, the code's). */
+          chevronWidth: z.number().int().min(4).max(40).optional(),
+          chevronHeight: z.number().int().min(2).max(40).optional(),
+          chevronStroke: z.number().min(0.5).max(6).optional(),
+          chevronColor: colour(),
+          /** A chevron-sized space before the code too, so the code sits in the pill's middle. */
+          chevronBalance: z.boolean().optional(),
+          /** The other languages in the open panel: their colour (unset, the row's `color`), line height (unset, `line`) and the space between them. */
+          itemColor: colour(),
+          itemLine: z.string().trim().max(40).regex(LINE, 'A line height such as 1.12').optional(),
+          itemGap: len('A length such as 12px'),
+          /** The space from the code's line to the first of them, and under the last. */
+          listGap: len('A length such as 12px'),
+          listEnd: len('A length such as 8px'),
+        })
+        .optional(),
     })
     .optional(),
 
@@ -680,6 +713,8 @@ export const chromeSchema = z.object({
 });
 
 export type Chrome = z.infer<typeof chromeSchema>;
+/** 3.45 — the language menu drawn as a pill. */
+export type LanguagePill = NonNullable<NonNullable<Chrome['languages']>['pill']>;
 
 /** The chrome with every default filled in, which is what components read. */
 export type ResolvedChrome = {
@@ -832,6 +867,10 @@ export type ResolvedChrome = {
     footerPlace: 'head' | 'links';
     footerPlaceMobile?: 'below';
     menuPlace: 'foot' | 'afterLinks';
+    /** 3.45 — set only when chosen. */
+    headerLook?: 'menu' | 'inline';
+    menuStyle?: 'pill';
+    pill?: LanguagePill;
   };
   cursor: {
     style: 'off' | 'dotRing' | 'dot' | 'ring' | 'blend';
@@ -1118,6 +1157,10 @@ export function resolveChrome(chrome: Chrome | undefined): ResolvedChrome {
       footerPlace: c.languages?.footerPlace ?? 'head',
       footerPlaceMobile: c.languages?.footerPlaceMobile,
       menuPlace: c.languages?.menuPlace ?? 'foot',
+      // 3.45 — written only when set, so an untouched site's switcher is given exactly what it was.
+      ...(c.languages?.headerLook ? { headerLook: c.languages.headerLook } : {}),
+      ...(c.languages?.menuStyle ? { menuStyle: c.languages.menuStyle } : {}),
+      ...(c.languages?.menuStyle && c.languages.pill ? { pill: c.languages.pill } : {}),
     },
     backToTop: c.backToTop ?? false,
     videoControls: c.videoControls !== false,

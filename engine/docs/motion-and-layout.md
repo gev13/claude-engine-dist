@@ -962,3 +962,33 @@ rich-text field, so it is translated with it):
   numbered lists and lists inside a list are left as they are.
 
 Nothing changes until one of these is set.
+
+## The language menu as a pill (3.45)
+
+**Appearance → Header → Language switcher.**
+
+- **Look in the header bar** (`headerLook`): the header bar's own look, a
+  menu or the codes in a row. Empty, the bar follows *Look*. The copy in the
+  open full-screen menu (*In the open menu, under the links*) and the copy in
+  the footer always follow *Look*, with all their own options — so a site can
+  keep the row of codes on phones and in the footer and have a menu in the
+  desktop header.
+- **How the menu is drawn → A pill that opens into a panel of the other
+  codes** (`menuStyle: 'pill'`). The button shows the current language's code
+  — its name in the row (*What each is called in the row*) and its face
+  (*A face for a language's own name*) — and a chevron, in a rounded box. A
+  click (or Enter or Space) grows the box down over the page into a panel
+  listing the other languages, in the row's order, centred; the header's
+  height does not change and the panel keeps the pill's width, colour,
+  corners and shadow. Escape, a click elsewhere or a choice closes it, and
+  Escape puts the keyboard back on the button. The panel fades in, except for
+  visitors who ask for less motion.
+- **The pill's fields** (`pill`), each empty keeping it as drawn: its colour,
+  padding (one to four sizes), corners and shadow (or `none`); the code's
+  colour (empty, the active colour) and line height; the space between the
+  code and the chevron; the chevron's width and height (px), line (px, e.g.
+  1.5) and colour (empty, the code's); *A chevron-sized space before the code
+  too* to keep the code in the middle of the pill; the other codes' colour in
+  the panel (empty, *The other codes' colour*, else the links'), their line
+  height (empty, the code's) and the space between them; the space from the
+  code's line to the first of them, and the space under the last.

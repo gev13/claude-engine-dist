@@ -10,6 +10,32 @@ improvements.
 
 ---
 
+## 3.45.0 — 2026-12-19
+
+**The language menu as a pill that opens into a panel.**
+
+New (nothing changes until it is chosen):
+
+- **Appearance → Header → Language switcher → Look in the header bar**
+  (`headerLook`): the header bar's own look, a menu or the codes in a row;
+  empty, it follows *Look*. The open full-screen menu's and the footer's
+  copies keep *Look* and all their own options.
+- **How the menu is drawn → A pill that opens into a panel of the other
+  codes** (`menuStyle: 'pill'`): the current language's code (its label and
+  face from the row) and a thin chevron in a rounded box, which grows down
+  over the page into a panel listing the other languages, centred, in the
+  row's order. The header keeps its height; the panel keeps the pill's width,
+  colour, corners and shadow, and fades in unless less motion is asked for.
+- **The pill's fields** (`pill`): colour, padding, corners, shadow or none;
+  the code's colour and line height; the space to the chevron; the chevron's
+  width, height, line and colour; a chevron-sized space before the code to
+  keep it centred (`chevronBalance`); the other codes' colour, line height and
+  the space between them, the space above the first and under the last.
+- Escape now puts the keyboard back on the language button, in either menu
+  style.
+
+---
+
 ## 3.44.0 — 2026-12-18
 
 **List items drawn as tiles, or as ruled rows.**
