@@ -5,6 +5,7 @@ import { toSlug, uniqueSlug } from '@/lib/slug';
 import { seoSchema } from '@/server/api/schemas';
 import { badRequest, conflict, created, handle, ok, readJson } from '@/server/api/respond';
 import { requireUser } from '@/server/api/guard';
+import { localeTieBreak } from '@/server/api/listLocale';
 import { audit } from '@/server/auth/audit';
 import { clientIp } from '@/server/auth/rateLimit';
 import { getPermalinks } from '@/server/routing/config';
@@ -37,6 +38,7 @@ export async function GET(request: Request) {
       .select({
         id: categories.id,
         slug: categories.slug,
+        locale: categories.locale,
         name: categories.name,
         description: categories.description,
         imageUrl: categories.imageUrl,
@@ -48,7 +50,7 @@ export async function GET(request: Request) {
         postCount: sql<number>`(select count(*)::int from ${postCategories} where ${postCategories.categoryId} = ${categories.id})`,
       })
       .from(categories)
-      .orderBy(asc(categories.sortOrder), asc(categories.name));
+      .orderBy(asc(categories.sortOrder), asc(categories.name), ...localeTieBreak(categories.locale));
 
     return ok({ items, total: items.length, page: 1, perPage: items.length });
   });

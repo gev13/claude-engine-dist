@@ -21,8 +21,10 @@ import {
 import { useToast } from '@/components/admin/useToast';
 import { api, fetcher } from '@/lib/admin/client';
 import { formatDate } from '@/lib/utils';
+import { localeParam, rowAddress, type ListLanguages } from '@/lib/admin/listLanguages';
+import { CAREERS_PATH } from '@/lib/careers';
 import { formatRelative, hasPassed } from '@/lib/relativeDate';
-import { ConfirmDelete, Pagination, StatusBadge, errorMessage, useDebounced } from '../_shared';
+import { ConfirmDelete, LanguageBadge, LanguageFilter, Pagination, StatusBadge, errorMessage, useDebounced } from '../_shared';
 
 /* ═══════════════════════════════════════════════════════════════════════════
    Open roles
@@ -74,11 +76,13 @@ function deadlineNote(row: JobRow) {
   );
 }
 
-export function JobsList() {
+/** `languages` is null on a site with one language: no column, no filter (3.46). */
+export function JobsList({ languages = null }: { languages?: ListLanguages | null }) {
   const { toast } = useToast();
   const [search, setSearch] = useState('');
   const [status, setStatus] = useState('all');
   const [openness, setOpenness] = useState('all');
+  const [language, setLanguage] = useState('all');
   const [page, setPage] = useState(1);
   const [busy, setBusy] = useState<string | null>(null);
   const [trashed, setTrashed] = useState(false);
@@ -89,6 +93,8 @@ export function JobsList() {
   if (query) params.set('q', query);
   if (status !== 'all') params.set('status', status);
   if (openness !== 'all') params.set('open', openness);
+  const locale = localeParam(language, languages);
+  if (locale) params.set('locale', locale);
   if (trashed) params.set('trashed', '1');
 
   const { data, error, isLoading, mutate } = useSWR<ListResponse>(
@@ -98,7 +104,7 @@ export function JobsList() {
   );
 
   const items = data?.items ?? [];
-  const filtering = query !== '' || status !== 'all' || openness !== 'all';
+  const filtering = query !== '' || status !== 'all' || openness !== 'all' || locale !== null;
 
   function refilter(apply: () => void) {
     apply();
@@ -177,6 +183,7 @@ export function JobsList() {
             <option value="draft">Draft</option>
             <option value="archived">Archived</option>
           </Select>
+          <LanguageFilter languages={languages} value={language} onChange={(value) => refilter(() => setLanguage(value))} />
           <Select
             value={openness}
             onChange={(e) => refilter(() => setOpenness(e.target.value))}
@@ -220,6 +227,7 @@ export function JobsList() {
                 <tr>
                   <Th>Role</Th>
                   <Th>Department</Th>
+                  {languages && <Th>Language</Th>}
                   <Th>Status</Th>
                   <Th>Applications</Th>
                   <Th>Deadline</Th>
@@ -235,12 +243,17 @@ export function JobsList() {
                         {row.title}
                       </Link>
                       <div className="mt-0.5 font-mono text-[11px] text-smoke">
-                        /careers/{row.slug}
+                        {rowAddress(`${CAREERS_PATH}/${row.slug}`, row.locale, languages)}
                         {row.location ? ` · ${row.location}` : ''}
                         {row.contractType ? ` · ${row.contractType}` : ''}
                       </div>
                     </Td>
                     <Td>{row.department || <span className="text-smoke">—</span>}</Td>
+                    {languages && (
+                      <Td>
+                        <LanguageBadge locale={row.locale} languages={languages} />
+                      </Td>
+                    )}
                     <Td className="whitespace-nowrap">
                       <StatusBadge status={row.status} />{' '}
                       {/* Separate from the status on purpose: a filled role stays

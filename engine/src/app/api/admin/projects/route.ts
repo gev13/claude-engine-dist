@@ -1,6 +1,7 @@
 import { and, desc, eq, ilike, inArray, isNotNull, isNull, or, sql, type SQL } from 'drizzle-orm';
 import { toSlug, uniqueSlug } from '@/lib/slug';
 import { readListParams } from '@/server/api/schemas';
+import { localeTieBreak, readLocaleFilter } from '@/server/api/listLocale';
 import { badRequest, conflict, created, forbidden, handle, ok, readJson } from '@/server/api/respond';
 import { requireUser } from '@/server/api/guard';
 import { audit } from '@/server/auth/audit';
@@ -36,6 +37,10 @@ export async function GET(request: Request) {
       );
     }
     if (url.searchParams.get('featured') === '1') filters.push(eq(projects.featured, true));
+    // 3.46 — one language's rows.
+    const language = readLocaleFilter(url, projects.locale);
+    if (!language.ok) return badRequest('Unknown language filter.');
+    if (language.filter) filters.push(language.filter);
     const trashed = url.searchParams.get('trashed') === '1';
     filters.push(trashed ? isNotNull(projects.deletedAt) : isNull(projects.deletedAt));
     const where = and(...filters);
@@ -45,6 +50,7 @@ export async function GET(request: Request) {
         .select({
           id: projects.id,
           slug: projects.slug,
+          locale: projects.locale,
           title: projects.title,
           client: projects.client,
           year: projects.year,
@@ -63,7 +69,7 @@ export async function GET(request: Request) {
         .leftJoin(media, eq(media.id, projects.coverMediaId))
         .leftJoin(users, eq(users.id, projects.authorId))
         .where(where)
-        .orderBy(desc(projects.updatedAt))
+        .orderBy(desc(projects.updatedAt), ...localeTieBreak(projects.locale))
         .limit(perPage)
         .offset(offset),
       db.select({ n: sql<number>`count(*)::int` }).from(projects).where(where),

@@ -10,6 +10,34 @@ improvements.
 
 ---
 
+## 3.46.0 — 2026-12-21
+
+**Each row's language in the admin lists.**
+
+On a site with more than one language, every translation is a row of its own,
+so the home page in three languages was three rows that read the same. Now
+(admin only; the public site is unchanged):
+
+- **A Language column** in Pages, Posts, Projects, Roles, Categories and
+  Projects → Categories & tags: each row's code in capitals (EN, RU, HY) as a
+  badge like the template and status ones, with the language's name on hover.
+- **The real address**: a page's path, a post's, a role's and a project
+  category's or tag's address are shown as a visitor uses them, with the
+  language's prefix (`/ru`, `/ru/about`), by the router's own rule.
+- **A language filter** beside *All statuses* on Pages, Posts, Projects and
+  Roles: *All languages*, then each of the site's languages in its order. It
+  combines with the search and the other filters. The list routes take
+  `?locale=` (`all` or nothing keeps every row; a code that is not one is
+  refused).
+- **Translations sit together**: rows that tie on a list's own sort (a page's
+  order and path, say) follow the site's language order, so EN, RU and HY of
+  `/` are next to each other. The main sort is unchanged.
+
+A site with one language sees no column, badge or filter and the stored
+addresses: its admin lists are as in 3.45.0 (compared in the browser).
+
+---
+
 ## 3.45.0 — 2026-12-19
 
 **The language menu as a pill that opens into a panel.**

@@ -9,12 +9,14 @@ import { AdminButton, AdminLinkButton, Alert, Badge, EmptyState, Input, Panel, S
 import { useToast } from '@/components/admin/useToast';
 import { api, fetcher } from '@/lib/admin/client';
 import { formatDate } from '@/lib/utils';
-import { ConfirmDelete, Pagination, StatusBadge, errorMessage, useDebounced } from '../_shared';
+import { localeParam, type ListLanguages } from '@/lib/admin/listLanguages';
+import { ConfirmDelete, LanguageBadge, LanguageFilter, Pagination, StatusBadge, errorMessage, useDebounced } from '../_shared';
 import { ProjectsNav } from './ProjectsNav';
 
 type ProjectRow = {
   id: string;
   slug: string;
+  locale?: string;
   title: string;
   client: string;
   year: string;
@@ -31,10 +33,12 @@ type ListResponse = { items: ProjectRow[]; total: number; page: number; perPage:
 
 const PER_PAGE = 20;
 
-export function ProjectsList({ canDesign }: { canDesign: boolean }) {
+/** `languages` is null on a site with one language: no column, no filter (3.46). */
+export function ProjectsList({ canDesign, languages = null }: { canDesign: boolean; languages?: ListLanguages | null }) {
   const { toast } = useToast();
   const [search, setSearch] = useState('');
   const [status, setStatus] = useState('all');
+  const [language, setLanguage] = useState('all');
   const [term, setTerm] = useState('');
   const [featured, setFeatured] = useState(false);
   const [trashed, setTrashed] = useState(false);
@@ -45,6 +49,8 @@ export function ProjectsList({ canDesign }: { canDesign: boolean }) {
   const params = new URLSearchParams({ page: String(page), perPage: String(PER_PAGE) });
   if (query) params.set('q', query);
   if (status !== 'all') params.set('status', status);
+  const locale = localeParam(language, languages);
+  if (locale) params.set('locale', locale);
   if (term) params.set('term', term);
   if (featured) params.set('featured', '1');
   if (trashed) params.set('trashed', '1');
@@ -52,7 +58,7 @@ export function ProjectsList({ canDesign }: { canDesign: boolean }) {
   const { data, error, isLoading, mutate } = useSWR<ListResponse>(`/api/admin/projects?${params}`, fetcher, { keepPreviousData: true });
   const { data: terms } = useSWR<{ items: Term[] }>('/api/admin/projects/terms', fetcher);
   const items = data?.items ?? [];
-  const filtering = query !== '' || status !== 'all' || term !== '' || featured;
+  const filtering = query !== '' || status !== 'all' || term !== '' || featured || locale !== null;
   const refilter = (apply: () => void) => {
     apply();
     setPage(1);
@@ -110,6 +116,7 @@ export function ProjectsList({ canDesign }: { canDesign: boolean }) {
             <option value="draft">Draft</option>
             <option value="archived">Archived</option>
           </Select>
+          <LanguageFilter languages={languages} value={language} onChange={(value) => refilter(() => setLanguage(value))} />
           <Select value={term} onChange={(e) => refilter(() => setTerm(e.target.value))} aria-label="Filter by category or tag" className="w-[220px]">
             <option value="">Every category and tag</option>
             {(['category', 'tag'] as const).map((taxonomy) => (
@@ -161,6 +168,7 @@ export function ProjectsList({ canDesign }: { canDesign: boolean }) {
                 <tr>
                   <Th>Project</Th>
                   <Th>Client · year</Th>
+                  {languages && <Th>Language</Th>}
                   <Th>Status</Th>
                   <Th>Order</Th>
                   <Th>Updated</Th>
@@ -195,6 +203,11 @@ export function ProjectsList({ canDesign }: { canDesign: boolean }) {
                       </div>
                     </Td>
                     <Td className="text-ash">{[row.client, row.year].filter(Boolean).join(' · ') || '—'}</Td>
+                    {languages && (
+                      <Td>
+                        <LanguageBadge locale={row.locale} languages={languages} />
+                      </Td>
+                    )}
                     <Td>
                       <StatusBadge status={row.status} />
                     </Td>

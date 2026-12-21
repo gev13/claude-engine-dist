@@ -9,12 +9,14 @@ import { AdminButton, AdminLinkButton, Alert, Badge, EmptyState, Input, Panel, S
 import { useToast } from '@/components/admin/useToast';
 import { api, fetcher } from '@/lib/admin/client';
 import { formatDate } from '@/lib/utils';
-import { ConfirmDelete, Pagination, StatusBadge, errorMessage, useDebounced } from '../_shared';
+import { localeParam, rowAddress, type ListLanguages } from '@/lib/admin/listLanguages';
+import { ConfirmDelete, LanguageBadge, LanguageFilter, Pagination, StatusBadge, errorMessage, useDebounced } from '../_shared';
 
 type PageRow = {
   id: string;
   slug: string;
   path: string;
+  locale?: string;
   title: string;
   navLabel: string | null;
   status: 'draft' | 'published' | 'archived';
@@ -29,10 +31,12 @@ type ListResponse = { items: PageRow[]; total: number; page: number; perPage: nu
 
 const PER_PAGE = 20;
 
-export function PagesList() {
+/** `languages` is null on a site with one language: no column, no filter (3.46). */
+export function PagesList({ languages = null }: { languages?: ListLanguages | null }) {
   const { toast } = useToast();
   const [search, setSearch] = useState('');
   const [status, setStatus] = useState('all');
+  const [language, setLanguage] = useState('all');
   const [page, setPage] = useState(1);
   const [deleting, setDeleting] = useState<string | null>(null);
   const [trashed, setTrashed] = useState(false);
@@ -42,6 +46,8 @@ export function PagesList() {
   const params = new URLSearchParams({ page: String(page), perPage: String(PER_PAGE) });
   if (query) params.set('q', query);
   if (status !== 'all') params.set('status', status);
+  const locale = localeParam(language, languages);
+  if (locale) params.set('locale', locale);
   if (trashed) params.set('trashed', '1');
 
   const { data, error, isLoading, mutate } = useSWR<ListResponse>(
@@ -51,7 +57,7 @@ export function PagesList() {
   );
 
   const items = data?.items ?? [];
-  const filtering = query !== '' || status !== 'all';
+  const filtering = query !== '' || status !== 'all' || locale !== null;
 
   /** Any change to the filters invalidates the current page number. */
   function refilter(apply: () => void) {
@@ -116,6 +122,7 @@ export function PagesList() {
             <option value="draft">Draft</option>
             <option value="archived">Archived</option>
           </Select>
+          <LanguageFilter languages={languages} value={language} onChange={(value) => refilter(() => setLanguage(value))} />
           <button
             type="button"
             onClick={() => refilter(() => setTrashed(!trashed))}
@@ -150,6 +157,7 @@ export function PagesList() {
                   <Th>Title</Th>
                   <Th>Path</Th>
                   <Th>Template</Th>
+                  {languages && <Th>Language</Th>}
                   <Th>Status</Th>
                   <Th>Updated</Th>
                   <Th className="text-right">Actions</Th>
@@ -167,10 +175,15 @@ export function PagesList() {
                         {row.isSystem && ' · system'}
                       </div>
                     </Td>
-                    <Td className="font-mono text-[12px] text-smoke">{row.path}</Td>
+                    <Td className="font-mono text-[12px] text-smoke">{rowAddress(row.path, row.locale, languages)}</Td>
                     <Td>
                       <Badge>{row.template}</Badge>
                     </Td>
+                    {languages && (
+                      <Td>
+                        <LanguageBadge locale={row.locale} languages={languages} />
+                      </Td>
+                    )}
                     <Td>
                       <StatusBadge status={row.status} />
                     </Td>

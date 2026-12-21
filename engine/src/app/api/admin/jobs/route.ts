@@ -5,6 +5,7 @@ import { toSlug, uniqueSlug } from '@/lib/slug';
 import { readListParams, seoSchema, statusEnum } from '@/server/api/schemas';
 import { badRequest, conflict, created, forbidden, handle, ok, readJson } from '@/server/api/respond';
 import { requireUser } from '@/server/api/guard';
+import { localeTieBreak, readLocaleFilter } from '@/server/api/listLocale';
 import { audit } from '@/server/auth/audit';
 import { can } from '@/server/auth/rbac';
 import { clientIp } from '@/server/auth/rateLimit';
@@ -71,7 +72,6 @@ export async function GET(request: Request) {
 
     const url = new URL(request.url);
     const { page, perPage, offset, q, status } = readListParams(url);
-    const locale = url.searchParams.get('locale') ?? '';
     const openness = url.searchParams.get('open') ?? '';
 
     const filters: SQL[] = [];
@@ -79,7 +79,10 @@ export async function GET(request: Request) {
     if (status === 'draft' || status === 'published' || status === 'archived') {
       filters.push(eq(jobs.status, status));
     }
-    if (locale) filters.push(eq(jobs.locale, locale));
+    // 3.46 — one language's rows (`all` or nothing keeps every language).
+    const language = readLocaleFilter(url, jobs.locale);
+    if (!language.ok) return badRequest('Unknown language filter.');
+    if (language.filter) filters.push(language.filter);
     if (openness === 'open' || openness === 'closed') filters.push(eq(jobs.isOpen, openness === 'open'));
 
     const trashed = url.searchParams.get('trashed') === '1';
@@ -114,7 +117,7 @@ export async function GET(request: Request) {
         .from(jobs)
         .leftJoin(users, eq(users.id, jobs.authorId))
         .where(where)
-        .orderBy(desc(jobs.isOpen), asc(jobs.sortOrder), desc(jobs.updatedAt))
+        .orderBy(desc(jobs.isOpen), asc(jobs.sortOrder), desc(jobs.updatedAt), ...localeTieBreak(jobs.locale))
         .limit(perPage)
         .offset(offset),
       db.select({ n: sql<number>`count(*)::int` }).from(jobs).where(where),

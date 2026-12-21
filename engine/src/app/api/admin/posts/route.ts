@@ -7,6 +7,7 @@ import { toSlug, uniqueSlug } from '@/lib/slug';
 import { blockInput, readListParams, seoSchema, statusEnum } from '@/server/api/schemas';
 import { badRequest, conflict, created, handle, ok, readJson } from '@/server/api/respond';
 import { requireUser } from '@/server/api/guard';
+import { localeTieBreak, readLocaleFilter } from '@/server/api/listLocale';
 import { audit } from '@/server/auth/audit';
 import { clientIp } from '@/server/auth/rateLimit';
 import { type AnyBlock, collectInvalidBlocks, parseBlocks } from '@/lib/blocks';
@@ -77,6 +78,10 @@ export async function GET(request: Request) {
       filters.push(eq(posts.status, status));
     }
     if (kind === 'article' || kind === 'research') filters.push(eq(posts.kind, kind));
+    // 3.46 — one language's rows.
+    const language = readLocaleFilter(url, posts.locale);
+    if (!language.ok) return badRequest('Unknown language filter.');
+    if (language.filter) filters.push(language.filter);
 
     /* The trash is a separate view, not a status. `?trashed=1` shows only
        deleted items; every other listing hides them. */
@@ -90,6 +95,7 @@ export async function GET(request: Request) {
         .select({
           id: posts.id,
           slug: posts.slug,
+          locale: posts.locale,
           title: posts.title,
           excerpt: posts.excerpt,
           kind: posts.kind,
@@ -108,7 +114,7 @@ export async function GET(request: Request) {
         .leftJoin(categories, eq(categories.id, posts.primaryCategoryId))
         .leftJoin(users, eq(users.id, posts.authorId))
         .where(where)
-        .orderBy(desc(posts.updatedAt))
+        .orderBy(desc(posts.updatedAt), ...localeTieBreak(posts.locale))
         .limit(perPage)
         .offset(offset),
       db.select({ n: sql<number>`count(*)::int` }).from(posts).where(where),

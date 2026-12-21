@@ -134,9 +134,12 @@ export function Panel({
 export function Badge({
   children,
   tone = 'neutral',
+  title,
 }: {
   children: React.ReactNode;
   tone?: 'neutral' | 'live' | 'draft' | 'archived' | 'alert';
+  /** 3.46 — a tooltip, e.g. a language's name on its code. */
+  title?: string;
 }) {
   const tones = {
     neutral: 'border-hairline text-ash',
@@ -147,6 +150,7 @@ export function Badge({
   } as const;
   return (
     <span
+      title={title}
       className={cn(
         'inline-flex items-center border px-2 py-0.5 font-mono text-[10px] uppercase tracking-[0.1em]',
         tones[tone],

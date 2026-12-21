@@ -3,6 +3,7 @@ import { toSlug } from '@/lib/slug';
 import { localeConfig } from '@/lib/locales';
 import { conflict, created, handle, ok, readJson } from '@/server/api/respond';
 import { requireUser } from '@/server/api/guard';
+import { localeTieBreak } from '@/server/api/listLocale';
 import { termSchema } from '@/server/content/projectWrites';
 import { audit } from '@/server/auth/audit';
 import { clientIp } from '@/server/auth/rateLimit';
@@ -31,7 +32,7 @@ export async function GET(request: Request) {
         count: sql<number>`(select count(*)::int from ${projectTermLinks} where ${projectTermLinks.termId} = ${projectTerms.id})`,
       })
       .from(projectTerms)
-      .orderBy(asc(projectTerms.taxonomy), asc(projectTerms.sortOrder), asc(projectTerms.name));
+      .orderBy(asc(projectTerms.taxonomy), asc(projectTerms.sortOrder), asc(projectTerms.name), ...localeTieBreak(projectTerms.locale));
     return ok({ items });
   });
 }

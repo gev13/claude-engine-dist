@@ -14,6 +14,7 @@ import { revalidateContent, revalidateEverything } from '@/server/content/revali
 import { db } from '@/server/db';
 import { pages, type Block, type SeoFields } from '@/server/db/schema';
 import { pageAppearanceSchema } from '@/lib/pageAppearance';
+import { localeTieBreak, readLocaleFilter } from '@/server/api/listLocale';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -94,6 +95,10 @@ export async function GET(request: Request) {
       if (!status.success) return badRequest('Unknown status filter.');
       conditions.push(eq(pages.status, status.data));
     }
+    // 3.46 — one language's rows.
+    const language = readLocaleFilter(url, pages.locale);
+    if (!language.ok) return badRequest('Unknown language filter.');
+    if (language.filter) conditions.push(language.filter);
     /* The trash is a separate view, not a status. `?trashed=1` shows only
        deleted items; every other listing hides them. */
     const trashed = url.searchParams.get('trashed') === '1';
@@ -108,6 +113,7 @@ export async function GET(request: Request) {
         id: pages.id,
         slug: pages.slug,
         path: pages.path,
+        locale: pages.locale,
         title: pages.title,
         navLabel: pages.navLabel,
         excerpt: pages.excerpt,
@@ -127,7 +133,7 @@ export async function GET(request: Request) {
       })
       .from(pages)
       .where(where)
-      .orderBy(asc(pages.sortOrder), asc(pages.path))
+      .orderBy(asc(pages.sortOrder), asc(pages.path), ...localeTieBreak(pages.locale))
       .limit(perPage)
       .offset((page - 1) * perPage);
 

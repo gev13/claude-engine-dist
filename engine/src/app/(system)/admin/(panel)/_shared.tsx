@@ -1,8 +1,9 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
-import { AdminButton, Badge } from '@/components/admin/ui';
+import { AdminButton, Badge, Select } from '@/components/admin/ui';
 import { ApiError } from '@/lib/admin/client';
+import { languageTitle, type ListLanguages } from '@/lib/admin/listLanguages';
 
 /* ═══════════════════════════════════════════════════════════════════════════
    Pieces every content screen repeats. Kept here rather than in the shared UI
@@ -15,6 +16,39 @@ export type ContentStatus = 'draft' | 'published' | 'archived';
 export function StatusBadge({ status }: { status: ContentStatus }) {
   const tone = status === 'published' ? 'live' : status === 'draft' ? 'draft' : 'archived';
   return <Badge tone={tone}>{status}</Badge>;
+}
+
+/* 3.46 — a row's language, on a site with more than one. The server page
+   hands each list `languages` (null on one language), and every piece here
+   draws nothing without it, so a one-language admin is as it was. */
+
+/** The row's language code in capitals, its name on hover. */
+export function LanguageBadge({ locale, languages }: { locale: string | undefined; languages: ListLanguages | null }) {
+  if (!languages || !locale) return null;
+  return <Badge title={languageTitle(locale)}>{locale.toUpperCase()}</Badge>;
+}
+
+/** "All languages", then each of the site's, in its order. */
+export function LanguageFilter({
+  languages,
+  value,
+  onChange,
+}: {
+  languages: ListLanguages | null;
+  value: string;
+  onChange: (value: string) => void;
+}) {
+  if (!languages) return null;
+  return (
+    <Select value={value} onChange={(e) => onChange(e.target.value)} aria-label="Filter by language" className="w-[170px]">
+      <option value="all">All languages</option>
+      {languages.locales.map((language) => (
+        <option key={language.code} value={language.code}>
+          {language.name}
+        </option>
+      ))}
+    </Select>
+  );
 }
 
 /** Human message from anything thrown by the api() client. */

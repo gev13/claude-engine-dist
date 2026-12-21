@@ -22,11 +22,13 @@ import {
 import { useToast } from '@/components/admin/useToast';
 import { api, fetcher } from '@/lib/admin/client';
 import { formatDate } from '@/lib/utils';
-import { ConfirmDelete, Pagination, StatusBadge, errorMessage, useDebounced } from '../_shared';
+import { localeParam, rowAddress, type ListLanguages } from '@/lib/admin/listLanguages';
+import { ConfirmDelete, LanguageBadge, LanguageFilter, Pagination, StatusBadge, errorMessage, useDebounced } from '../_shared';
 
 type PostRow = {
   id: string;
   slug: string;
+  locale?: string;
   title: string;
   excerpt: string;
   kind: 'article' | 'research';
@@ -50,11 +52,13 @@ function authorName(row: PostRow): string {
   return name || '—';
 }
 
-export function PostsList() {
+/** `languages` is null on a site with one language: no column, no filter (3.46). */
+export function PostsList({ languages = null }: { languages?: ListLanguages | null }) {
   const { toast } = useToast();
   const [search, setSearch] = useState('');
   const [status, setStatus] = useState('all');
   const [kind, setKind] = useState('all');
+  const [language, setLanguage] = useState('all');
   const [page, setPage] = useState(1);
   const [deleting, setDeleting] = useState<string | null>(null);
   const [trashed, setTrashed] = useState(false);
@@ -65,6 +69,8 @@ export function PostsList() {
   if (query) params.set('q', query);
   if (status !== 'all') params.set('status', status);
   if (kind !== 'all') params.set('kind', kind);
+  const locale = localeParam(language, languages);
+  if (locale) params.set('locale', locale);
   if (trashed) params.set('trashed', '1');
 
   const { data, error, isLoading, mutate } = useSWR<ListResponse>(
@@ -74,7 +80,7 @@ export function PostsList() {
   );
 
   const items = data?.items ?? [];
-  const filtering = query !== '' || status !== 'all' || kind !== 'all';
+  const filtering = query !== '' || status !== 'all' || kind !== 'all' || locale !== null;
 
   function refilter(apply: () => void) {
     apply();
@@ -146,6 +152,7 @@ export function PostsList() {
             <option value="draft">Draft</option>
             <option value="archived">Archived</option>
           </Select>
+          <LanguageFilter languages={languages} value={language} onChange={(value) => refilter(() => setLanguage(value))} />
           <Select
             value={kind}
             onChange={(e) => refilter(() => setKind(e.target.value))}
@@ -190,6 +197,7 @@ export function PostsList() {
                   <Th>Title</Th>
                   <Th>Category</Th>
                   <Th>Kind</Th>
+                  {languages && <Th>Language</Th>}
                   <Th>Status</Th>
                   <Th>Published</Th>
                   <Th>Author</Th>
@@ -204,13 +212,18 @@ export function PostsList() {
                         {row.title}
                       </Link>
                       <div className="mt-0.5 font-mono text-[11px] text-smoke">
-                        {row.publicPath} · {row.readingMinutes} min
+                        {rowAddress(row.publicPath, row.locale, languages)} · {row.readingMinutes} min
                       </div>
                     </Td>
                     <Td>{row.categoryName ?? <span className="text-smoke">Uncategorised</span>}</Td>
                     <Td>
                       <Badge>{row.kind}</Badge>
                     </Td>
+                    {languages && (
+                      <Td>
+                        <LanguageBadge locale={row.locale} languages={languages} />
+                      </Td>
+                    )}
                     <Td>
                       <StatusBadge status={row.status} />
                     </Td>

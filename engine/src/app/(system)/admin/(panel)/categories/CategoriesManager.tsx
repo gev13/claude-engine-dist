@@ -25,7 +25,8 @@ import { api, fetcher } from '@/lib/admin/client';
 import { toSlug } from '@/lib/slug';
 import { cn } from '@/lib/utils';
 import type { SeoFields } from '@/server/db/schema';
-import { ConfirmDelete, errorMessage } from '../_shared';
+import { type ListLanguages } from '@/lib/admin/listLanguages';
+import { ConfirmDelete, LanguageBadge, errorMessage } from '../_shared';
 import { MediaPicker } from '@/components/admin/MediaPicker';
 
 /* ═══════════════════════════════════════════════════════════════════════════
@@ -39,6 +40,7 @@ import { MediaPicker } from '@/components/admin/MediaPicker';
 type CategoryRow = {
   id: string;
   slug: string;
+  locale?: string;
   name: string;
   description: string;
   imageUrl?: string | null;
@@ -75,7 +77,14 @@ function toForm(row: CategoryRow): FormValue {
   };
 }
 
-export function CategoriesManager({ categoryBase = DEFAULT_PERMALINKS.categoryBase }: { categoryBase?: string }) {
+/** `languages` is null on a site with one language: no column (3.46). */
+export function CategoriesManager({
+  categoryBase = DEFAULT_PERMALINKS.categoryBase,
+  languages = null,
+}: {
+  categoryBase?: string;
+  languages?: ListLanguages | null;
+}) {
   const { toast } = useToast();
   const { data, error, isLoading, mutate } = useSWR<ListResponse>('/api/admin/categories', fetcher);
 
@@ -193,6 +202,7 @@ export function CategoriesManager({ categoryBase = DEFAULT_PERMALINKS.categoryBa
                 <tr>
                   <Th>Name</Th>
                   <Th>Slug</Th>
+                  {languages && <Th>Language</Th>}
                   <Th>Posts</Th>
                   <Th className="text-right">Actions</Th>
                 </tr>
@@ -216,6 +226,11 @@ export function CategoriesManager({ categoryBase = DEFAULT_PERMALINKS.categoryBa
                       )}
                     </Td>
                     <Td className="font-mono text-[12px] text-smoke">{row.slug}</Td>
+                    {languages && (
+                      <Td>
+                        <LanguageBadge locale={row.locale} languages={languages} />
+                      </Td>
+                    )}
                     <Td className="font-mono text-[12px]">{row.postCount}</Td>
                     <Td className="text-right whitespace-nowrap">
                       <AdminButton type="button" variant="ghost" onClick={() => startEdit(row)}>

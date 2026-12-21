@@ -7,13 +7,15 @@ import { AdminButton, Alert, EmptyState, Field, Input, Panel, Spinner, Table, Td
 import { useToast } from '@/components/admin/useToast';
 import { api, fetcher } from '@/lib/admin/client';
 import { toSlug } from '@/lib/slug';
-import { ConfirmDelete, errorMessage } from '../../_shared';
+import { rowAddress, type ListLanguages } from '@/lib/admin/listLanguages';
+import { ConfirmDelete, LanguageBadge, errorMessage } from '../../_shared';
 import { ProjectsNav } from '../ProjectsNav';
 
 type Term = {
   id: string;
   taxonomy: 'category' | 'tag';
   slug: string;
+  locale?: string;
   name: string;
   description: string;
   sortOrder: number;
@@ -30,7 +32,18 @@ const empty = (taxonomy: 'category' | 'tag'): Draft => ({ taxonomy, name: '', sl
  * lighter label with an archive of its own. Both live at addresses set in
  * Permalinks.
  */
-export function ProjectTermsScreen({ canWrite, canDesign, bases }: { canWrite: boolean; canDesign: boolean; bases: Record<'category' | 'tag', string> }) {
+/** `languages` is null on a site with one language: no column, the stored address (3.46). */
+export function ProjectTermsScreen({
+  canWrite,
+  canDesign,
+  bases,
+  languages = null,
+}: {
+  canWrite: boolean;
+  canDesign: boolean;
+  bases: Record<'category' | 'tag', string>;
+  languages?: ListLanguages | null;
+}) {
   const { toast } = useToast();
   const { data, isLoading, error, mutate } = useSWR<{ items: Term[] }>('/api/admin/projects/terms', fetcher);
   const [draft, setDraft] = useState<Draft | null>(null);
@@ -94,6 +107,7 @@ export function ProjectTermsScreen({ canWrite, canDesign, bases }: { canWrite: b
                     <tr>
                       <Th>Name</Th>
                       <Th>Address</Th>
+                      {languages && <Th>Language</Th>}
                       <Th>Projects</Th>
                       <Th className="text-right">Actions</Th>
                     </tr>
@@ -111,8 +125,13 @@ export function ProjectTermsScreen({ canWrite, canDesign, bases }: { canWrite: b
                           )}
                         </Td>
                         <Td className="font-mono text-[12px] text-smoke">
-                          {bases[taxonomy]}/{term.slug}
+                          {languages ? rowAddress(`${bases[taxonomy]}/${term.slug}`, term.locale, languages) : <>{bases[taxonomy]}/{term.slug}</>}
                         </Td>
+                        {languages && (
+                          <Td>
+                            <LanguageBadge locale={term.locale} languages={languages} />
+                          </Td>
+                        )}
                         <Td className="font-mono text-[12px] text-smoke">{term.count}</Td>
                         <Td className="text-right">{canWrite && <ConfirmDelete onConfirm={() => remove(term)} busy={false} />}</Td>
                       </tr>
